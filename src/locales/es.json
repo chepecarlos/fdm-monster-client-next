@@ -1,0 +1,117 @@
+{
+  "language": {
+    "label": "Idioma",
+    "automatic": "Automático ({language})",
+    "changed": "Idioma cambiado a {language}",
+    "saveFailed": "No se pudo guardar tu idioma en el servidor, solo se aplica en este navegador"
+  },
+  "nav": {
+    "dashboard": "Panel",
+    "printerGrid": "Cuadrícula de impresoras",
+    "printers": "Impresoras",
+    "cameras": "Cámaras",
+    "printJobs": "Trabajos de impresión",
+    "files": "Archivos",
+    "maintenance": "Mantenimiento",
+    "settings": "Configuración"
+  },
+  "pageTitle": {
+    "printJobs": "Trabajos de impresión",
+    "printQueue": "Cola de impresión",
+    "cameras": "Cámaras",
+    "printerList": "Lista de impresoras",
+    "printerGrid": "Cuadrícula de impresoras",
+    "settings": "Configuración",
+    "files": "Archivos",
+    "maintenanceLogs": "Registro de mantenimiento",
+    "settingsSection": "Configuración - {section}",
+    "settingsSections": {
+      "floors": "Pisos",
+      "printer": "Impresora",
+      "emergencyCommands": "Comandos de emergencia",
+      "serverProtection": "Protección del servidor",
+      "users": "Usuarios",
+      "account": "Cuenta",
+      "softwareUpgrade": "Actualización de software",
+      "diagnostics": "Diagnóstico",
+      "experimental": "Experimental",
+      "debugSocket": "Depuración de SocketIO",
+      "about": "Acerca de"
+    }
+  },
+  "topBar": {
+    "account": "Cuenta",
+    "openProfile": "Abrir perfil",
+    "logout": "Cerrar sesión",
+    "logoutTooltip": "Volver al inicio de sesión",
+    "authExpiry": "La sesión vence en: {expiry}"
+  },
+  "login": {
+    "welcome": "¡Bienvenido de nuevo! Ingresa tus datos",
+    "username": "Usuario",
+    "password": "Contraseña",
+    "login": "Iniciar sesión",
+    "register": "Registrar cuenta nueva",
+    "registerDisabled": "Registrar cuenta nueva (no habilitado)",
+    "logoutReason": "Motivo del cierre de sesión automático: {reason}",
+    "accountNotVerifiedHelp": "Pide a tu administrador que verifique tu cuenta e inténtalo de nuevo.",
+    "passwordChangeRequiredHelp": "Debes cambiar tu contraseña. Esta función todavía no está terminada",
+    "errorTitle": "Error al iniciar sesión",
+    "errorSubtitle": "Revisa tu conexión e inténtalo de nuevo.",
+    "errorStatus": "Error al iniciar sesión - código {status}"
+  },
+  "auth": {
+    "reason": {
+      "incorrectCredentials": "Usuario o contraseña incorrectos",
+      "invalidOrExpiredRefreshToken": "La sesión no es válida o ya venció",
+      "invalidOrExpiredAuthToken": "El acceso no es válido o ya venció",
+      "passwordChangeRequired": "Debes cambiar tu contraseña",
+      "loginRequired": "Debes iniciar sesión",
+      "accountNotVerified": "Cuenta no verificada",
+      "unknown": "Error de autenticación"
+    }
+  },
+  "appLoader": {
+    "permissionDenied": "Permiso denegado",
+    "authenticationFailed": "Falló la autenticación, volviendo al inicio de sesión",
+    "loadingApp": "Cargando la aplicación",
+    "accountNotVerified": "Cuenta no verificada, pide a un administrador que verifique tu cuenta.",
+    "passwordChangeRequired": "Debes cambiar tu contraseña.",
+    "refreshingLogin": "Renovando la sesión",
+    "loginExpired": "La sesión venció, volviendo al inicio de sesión",
+    "loadErrorTitle": "Error",
+    "loadErrorSubtitle": "Error al cargar la configuración, las funciones o el perfil.",
+    "loadingMessages": [
+      "Cargando FDM Monster",
+      "Cargando todo",
+      "Cargando funciones",
+      "Cargando lo que hay que cargar",
+      "Cultivando papas",
+      "Limpiando el piso",
+      "Quitando telarañas",
+      "Cargando filamento.dll",
+      "Cargando impresora_3D.exe",
+      "Cargando carretes",
+      "Bifurcando PrusaSlicer",
+      "Llenando la barra de progreso",
+      "Comiendo espagueti impreso"
+    ]
+  },
+  "errors": {
+    "generic": "Ocurrió un error",
+    "unexpected": "Ocurrió un error inesperado",
+    "serverError": "Error del servidor",
+    "serverErrorUnexpected": "El servidor tuvo un error inesperado. Inténtalo de nuevo más tarde.",
+    "serverErrorDifficulties": "El servidor tiene problemas. Inténtalo de nuevo más tarde.",
+    "notFound": "No encontrado",
+    "notFoundSubtitle": "No se encontró lo que buscabas.",
+    "accessDenied": "Acceso denegado",
+    "accessDeniedSubtitle": "No tienes permiso para acceder a esto.",
+    "authenticationRequired": "Debes iniciar sesión",
+    "authenticationRequiredSubtitle": "Inicia sesión para continuar.",
+    "requestError": "Error en la solicitud",
+    "requestErrorSubtitle": "Hubo un problema con tu solicitud. Revisa e inténtalo de nuevo.",
+    "connectionError": "Error de conexión",
+    "connectionErrorSubtitle": "No se pudo conectar con el servidor. Revisa tu conexión."
+  }
+}
