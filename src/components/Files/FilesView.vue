@@ -17,9 +17,9 @@
           class="mb-4"
           >cloud_upload</v-icon
         >
-        <h3 class="text-h6 mb-2">Upload Files</h3>
+        <h3 class="text-h6 mb-2">{{ t('files.upload.title') }}</h3>
         <p class="text-body-2 text-medium-emphasis mb-4">
-          Drag and drop files here or click to browse
+          {{ t('files.upload.hint') }}
         </p>
         <input
           ref="fileInput"
@@ -36,7 +36,7 @@
           :loading="uploading"
         >
           <v-icon start>folder_open</v-icon>
-          Select Files
+          {{ t('files.upload.select') }}
         </v-btn>
         <div
           v-if="uploadProgress.length > 0"
@@ -69,7 +69,7 @@
           color="primary"
           >inventory_2</v-icon
         >
-        <span class="text-h6">File Storage</span>
+        <span class="text-h6">{{ t('files.title') }}</span>
         <v-spacer />
         <v-chip
           v-if="totalCount > 0"
@@ -77,12 +77,12 @@
           size="small"
           class="mr-3"
         >
-          {{ totalCount }} files
+          {{ t('files.count', totalCount) }}
         </v-chip>
         <v-text-field
           v-model="searchQuery"
           prepend-inner-icon="search"
-          label="Search files"
+          :label="t('files.search')"
           variant="outlined"
           density="compact"
           hide-details
@@ -97,7 +97,7 @@
           variant="elevated"
         >
           <v-icon left>refresh</v-icon>
-          Refresh
+          {{ t('files.refresh') }}
         </v-btn>
       </v-card-title>
 
@@ -120,16 +120,16 @@
           <v-spacer />
           <v-btn size="small" variant="tonal" data-testid="folder-create" @click="createFolder">
             <v-icon start>create_new_folder</v-icon>
-            New folder
+            {{ t('files.folders.new') }}
           </v-btn>
           <template v-if="currentFolder">
             <v-btn size="small" variant="text" data-testid="folder-rename" @click="renameCurrentFolder">
               <v-icon start>drive_file_rename_outline</v-icon>
-              Rename
+              {{ t('files.folders.rename') }}
             </v-btn>
             <v-btn size="small" variant="text" color="error" data-testid="folder-delete" @click="deleteCurrentFolder">
               <v-icon start>folder_delete</v-icon>
-              Delete folder
+              {{ t('files.folders.delete') }}
             </v-btn>
           </template>
         </div>
@@ -162,7 +162,7 @@
           @click="deleteSelectedFiles"
         >
           <v-icon start>delete_sweep</v-icon>
-          Delete selected ({{ selectedIds.length }})
+          {{ t('files.bulk.deleteSelected', { n: selectedIds.length }) }}
         </v-btn>
         <v-btn
           color="primary"
@@ -173,7 +173,7 @@
           @click="openMoveDialog"
         >
           <v-icon start>drive_file_move</v-icon>
-          Move selected ({{ selectedIds.length }})
+          {{ t('files.bulk.moveSelected', { n: selectedIds.length }) }}
         </v-btn>
         <v-btn
           color="error"
@@ -185,7 +185,7 @@
           @click="deleteAllShownFiles"
         >
           <v-icon start>delete_forever</v-icon>
-          {{ searchQuery ? `Delete all matching (${filteredFiles.length})` : currentFolder ? `Delete all in folder (${filteredFiles.length})` : `Delete all files (${filteredFiles.length})` }}
+          {{ t(searchQuery ? 'files.bulk.deleteAllMatching' : currentFolder ? 'files.bulk.deleteAllInFolder' : 'files.bulk.deleteAll', { n: filteredFiles.length }) }}
         </v-btn>
         <v-btn
           v-if="selectedIds.length > 0"
@@ -194,7 +194,7 @@
           :disabled="bulkDeleting"
           @click="selectedIds = []"
         >
-          Clear selection
+          {{ t('files.bulk.clearSelection') }}
         </v-btn>
         <v-progress-linear
           v-if="bulkDeleting"
@@ -205,7 +205,7 @@
         >
           <template #default>
             <div class="text-caption">
-              Deleting {{ bulkProgress.done }} / {{ bulkProgress.total }}
+              {{ t('files.bulk.progress', { done: bulkProgress.done, total: bulkProgress.total }) }}
             </div>
           </template>
         </v-progress-linear>
@@ -220,8 +220,8 @@
           item-value="fileStorageId"
           show-select
           class="files-table"
-          loading-text="Loading files..."
-          no-data-text="No files found"
+          :loading-text="t('files.loading')"
+          :no-data-text="t('files.noData')"
           :items-per-page="25"
         >
           <template #item.thumbnail="{ item }">
@@ -240,7 +240,7 @@
                 <template v-if="folderOf(item) !== currentFolder">
                   •
                   <v-icon size="x-small">folder</v-icon>
-                  {{ folderOf(item) || 'All files' }}
+                  {{ folderOf(item) || t('files.folders.allFiles') }}
                 </template>
               </div>
             </div>
@@ -303,7 +303,7 @@
                     v-bind="props"
                     class="filament-color-dot"
                     :style="{ backgroundColor: color }"
-                    :aria-label="`Filament color ${color}`"
+                    :aria-label="t('files.filamentColor', { color })"
                   />
                 </template>
               </v-tooltip>
@@ -436,7 +436,7 @@
                 activator="parent"
                 location="top"
               >
-                Add to queue
+                {{ t('files.actions.addToQueue') }}
               </v-tooltip>
             </v-btn>
             <v-btn
@@ -452,7 +452,7 @@
                 activator="parent"
                 location="top"
               >
-                Trigger analysis
+                {{ t('files.actions.analyze') }}
               </v-tooltip>
             </v-btn>
             <v-btn
@@ -467,7 +467,7 @@
                 activator="parent"
                 location="top"
               >
-                View details
+                {{ t('files.actions.viewDetails') }}
               </v-tooltip>
             </v-btn>
             <v-btn
@@ -482,7 +482,7 @@
                 activator="parent"
                 location="top"
               >
-                Delete file
+                {{ t('files.actions.delete') }}
               </v-tooltip>
             </v-btn>
           </template>
@@ -497,13 +497,13 @@
 
     <v-dialog v-model="moveDialog" max-width="480">
       <v-card>
-        <v-card-title>Move {{ selectedIds.length }} file(s)</v-card-title>
+        <v-card-title>{{ t('files.move.title', selectedIds.length) }}</v-card-title>
         <v-card-text>
           <v-combobox
             v-model="moveTarget"
             :items="folderPaths"
-            label="Destination folder"
-            hint="Pick a folder or type a new one, e.g. Navidad/Árboles. Leave empty for All files."
+            :label="t('files.move.destination')"
+            :hint="t('files.move.hint')"
             persistent-hint
             clearable
             autofocus
@@ -513,8 +513,8 @@
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn variant="text" @click="moveDialog = false">Cancel</v-btn>
-          <v-btn color="primary" :loading="moving" data-testid="move-confirm" @click="moveSelectedFiles">Move</v-btn>
+          <v-btn variant="text" @click="moveDialog = false">{{ t('common.cancel') }}</v-btn>
+          <v-btn color="primary" :loading="moving" data-testid="move-confirm" @click="moveSelectedFiles">{{ t('files.move.move') }}</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -528,6 +528,7 @@
 
 <script lang="ts" setup>
 import { ref, computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   FileStorageService,
   type FileMetadata,
@@ -553,6 +554,7 @@ import { getPrinterTypeLogo } from '@/shared/printer-types.constants'
 import FileDetailsDialog from './FileDetailsDialog.vue'
 import QueueFileDialog from './QueueFileDialog.vue'
 
+const { t } = useI18n()
 const snackbar = useSnackbar()
 const printerStore = usePrinterStore()
 
@@ -576,19 +578,19 @@ const bulkDeleting = ref(false)
 const bulkMode = ref<'selected' | 'all' | null>(null)
 const bulkProgress = ref({ done: 0, total: 0 })
 
-const headers = [
+const headers = computed(() => [
   { title: '', key: 'thumbnail', sortable: false, width: '80px' },
-  { title: 'File Name', key: 'fileName', sortable: true },
-  { title: 'Type', key: 'printerType', sortable: false },
-  { title: 'Material', key: 'material', sortable: false },
-  { title: 'Temps', key: 'temperatures', sortable: false },
-  { title: 'Plates', key: 'plates', sortable: false },
-  { title: 'Model', key: 'printerModel', sortable: false },
-  { title: 'Print Time', key: 'printTime', sortable: false },
-  { title: 'Filament', key: 'filament', sortable: false },
-  { title: 'Created', key: 'createdAt', sortable: true },
-  { title: 'Actions', key: 'actions', sortable: false, align: 'end' as const }
-]
+  { title: t('files.headers.fileName'), key: 'fileName', sortable: true },
+  { title: t('files.headers.type'), key: 'printerType', sortable: false },
+  { title: t('files.headers.material'), key: 'material', sortable: false },
+  { title: t('files.headers.temps'), key: 'temperatures', sortable: false },
+  { title: t('files.headers.plates'), key: 'plates', sortable: false },
+  { title: t('files.headers.model'), key: 'printerModel', sortable: false },
+  { title: t('files.headers.printTime'), key: 'printTime', sortable: false },
+  { title: t('files.headers.filament'), key: 'filament', sortable: false },
+  { title: t('files.headers.created'), key: 'createdAt', sortable: true },
+  { title: t('files.headers.actions'), key: 'actions', sortable: false, align: 'end' as const }
+])
 
 const totalCount = computed(() => files.value.length)
 
@@ -636,7 +638,7 @@ const loadFiles = async () => {
     files.value = response.files
   } catch (error) {
     console.error('Failed to load files:', error)
-    snackbar.error('Failed to load files')
+    snackbar.error(t('files.loadFailed'))
   } finally {
     loading.value = false
   }
@@ -669,36 +671,36 @@ const askFolderName = (message: string, current = ''): string | null => {
 }
 
 const createFolder = async () => {
-  const name = askFolderName(currentFolder.value ? `New folder inside "${ currentFolder.value }"` : 'New folder name')
+  const name = askFolderName(currentFolder.value ? t('files.folders.promptNewInside', { folder: currentFolder.value }) : t('files.folders.promptNew'))
   if (!name) return
   const path = joinFolder(currentFolder.value, name)
   if (folderPaths.value.includes(path)) {
-    snackbar.error(`Folder "${ path }" already exists`)
+    snackbar.error(t('files.folders.alreadyExists', { path }))
     return
   }
   try {
     await FileStorageService.createVirtualDirectory(path)
     await loadDirectories()
-    snackbar.info(`Created folder ${ path }`)
+    snackbar.info(t('files.folders.created', { path }))
   } catch (error) {
     console.error('Failed to create folder:', error)
-    snackbar.error('Failed to create folder')
+    snackbar.error(t('files.folders.createFailed'))
   }
 }
 
 const renameCurrentFolder = async () => {
   const from = currentFolder.value
-  const name = askFolderName(`Rename folder "${ from }"`, folderName(from))
+  const name = askFolderName(t('files.folders.promptRename', { folder: from }), folderName(from))
   if (!name || name === folderName(from)) return
   const to = joinFolder(parentFolder(from), name)
   try {
     const result = await FileStorageService.renameVirtualDirectory(from, to)
     currentFolder.value = to
     await loadFiles()
-    snackbar.info(`Renamed to ${ to } (${ result.movedFiles } file(s))`)
+    snackbar.info(t('files.folders.renamed', { path: to, n: result.movedFiles }, result.movedFiles))
   } catch (error: any) {
     console.error('Failed to rename folder:', error)
-    snackbar.error(error?.response?.status === 409 ? `Folder "${ to }" already exists` : 'Failed to rename folder')
+    snackbar.error(error?.response?.status === 409 ? t('files.folders.alreadyExists', { path: to }) : t('files.folders.renameFailed'))
   }
 }
 
@@ -706,10 +708,10 @@ const deleteCurrentFolder = async () => {
   const folder = currentFolder.value
   const fileCount = files.value.filter((file) => isInFolder(folderOf(file), folder)).length
   if (fileCount > 0) {
-    snackbar.error(`Folder "${ folder }" contains ${ fileCount } file(s). Move or delete them first.`)
+    snackbar.error(t('files.folders.notEmpty', { folder, n: fileCount }, fileCount))
     return
   }
-  if (!confirm(`Delete folder "${ folder }" and its empty sub-folders?`)) return
+  if (!confirm(t('files.folders.confirmDelete', { folder }))) return
 
   const marker = directories.value.find((d) => d.path === folder)
   try {
@@ -718,10 +720,10 @@ const deleteCurrentFolder = async () => {
     }
     openFolder(parentFolder(folder))
     await loadDirectories()
-    snackbar.info(`Deleted folder ${ folder }`)
+    snackbar.info(t('files.folders.deleted', { folder }))
   } catch (error) {
     console.error('Failed to delete folder:', error)
-    snackbar.error('Failed to delete folder')
+    snackbar.error(t('files.folders.deleteFailed'))
   }
 }
 
@@ -747,15 +749,15 @@ const moveSelectedFiles = async () => {
     moveDialog.value = false
     selectedIds.value = []
     await loadFiles()
-    const destination = target || 'All files'
+    const destination = target || t('files.folders.allFiles')
     if (result.failedCount > 0) {
-      snackbar.error(`Moved ${ result.successCount } file(s) to ${ destination }, ${ result.failedCount } failed`)
+      snackbar.error(t('files.move.movedWithFailures', { n: result.successCount, destination, failed: result.failedCount }))
     } else {
-      snackbar.info(`Moved ${ result.successCount } file(s) to ${ destination }`)
+      snackbar.info(t('files.move.moved', { n: result.successCount, destination }, result.successCount))
     }
   } catch (error) {
     console.error('Failed to move files:', error)
-    snackbar.error('Failed to move files')
+    snackbar.error(t('files.move.failed'))
   } finally {
     moving.value = false
   }
@@ -767,17 +769,17 @@ const viewFile = (file: FileMetadata) => {
 }
 
 const deleteFile = async (file: FileMetadata) => {
-  if (!confirm(`Delete file "${file.metadata?._originalFileName || file.fileName}"? This cannot be undone.`)) {
+  if (!confirm(t('files.confirmDelete', { name: file.metadata?._originalFileName || file.fileName }))) {
     return
   }
 
   try {
     await FileStorageService.deleteFile(file.fileStorageId)
-    snackbar.info('File deleted successfully')
+    snackbar.info(t('files.deleted'))
     await loadFiles()
   } catch (error) {
     console.error('Failed to delete file:', error)
-    snackbar.error('Failed to delete file')
+    snackbar.error(t('files.deleteFailed'))
   }
 }
 
@@ -816,9 +818,9 @@ const deleteFilesInBulk = async (ids: string[]) => {
 
   const deleted = ids.length - failed.length
   if (failed.length === 0) {
-    snackbar.info(`Deleted ${deleted} file(s)`)
+    snackbar.info(t('files.bulk.deleted', { n: deleted }, deleted))
   } else {
-    snackbar.error(`Deleted ${deleted} file(s), ${failed.length} failed`)
+    snackbar.error(t('files.bulk.deletedWithFailures', { n: deleted, failed: failed.length }))
   }
 
   // Keep only the failed ones selected so they can be retried
@@ -829,7 +831,7 @@ const deleteFilesInBulk = async (ids: string[]) => {
 const deleteSelectedFiles = async () => {
   const ids = [...selectedIds.value]
   if (ids.length === 0) return
-  if (!confirm(`Delete ${ids.length} selected file(s)? This cannot be undone.`)) {
+  if (!confirm(t('files.bulk.confirmSelected', { n: ids.length }, ids.length))) {
     return
   }
   bulkMode.value = 'selected'
@@ -839,12 +841,12 @@ const deleteSelectedFiles = async () => {
 const deleteAllShownFiles = async () => {
   const ids = filteredFiles.value.map((f) => f.fileStorageId)
   if (ids.length === 0) return
-  const scope = searchQuery.value
-    ? `all ${ids.length} file(s) matching "${searchQuery.value}"`
+  const question = searchQuery.value
+    ? t('files.bulk.confirmMatching', { n: ids.length, query: searchQuery.value })
     : currentFolder.value
-      ? `all ${ids.length} file(s) in folder "${currentFolder.value}"`
-      : `ALL ${ids.length} file(s) in storage`
-  if (!confirm(`Delete ${scope}? This cannot be undone.`)) {
+      ? t('files.bulk.confirmFolder', { n: ids.length, folder: currentFolder.value })
+      : t('files.bulk.confirmAll', { n: ids.length })
+  if (!confirm(question)) {
     return
   }
   bulkMode.value = 'all'
@@ -860,14 +862,12 @@ const analyzeFile = async (file: FileMetadata) => {
 
   try {
     const result = await FileStorageService.analyzeFile(file.fileStorageId)
-    snackbar.info(
-      `Analysis complete! Found ${result.thumbnailCount} thumbnail(s)`
-    )
+    snackbar.info(t('files.analysisComplete', { n: result.thumbnailCount }, result.thumbnailCount))
 
     await loadFiles()
   } catch (error) {
     console.error('Failed to analyze file:', error)
-    snackbar.error('Failed to analyze file')
+    snackbar.error(t('files.analyzeFailed'))
   } finally {
     analyzingFiles.value.delete(file.fileStorageId)
   }
@@ -930,12 +930,12 @@ const uploadFiles = async (filesToUpload: File[]) => {
       }
 
       uploadProgress.value[i].percent = 100
-      snackbar.info(`Uploaded ${file.name}`)
+      snackbar.info(t('files.upload.uploaded', { name: file.name }))
     } catch (error) {
       console.error(`Failed to upload ${file.name}:`, error)
-      uploadProgress.value[i].error = 'Failed'
+      uploadProgress.value[i].error = t('files.upload.failedShort')
       uploadProgress.value[i].percent = 100
-      snackbar.error(`Failed to upload ${file.name}`)
+      snackbar.error(t('files.upload.failed', { name: file.name }))
     }
   }
 

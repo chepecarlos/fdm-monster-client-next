@@ -3,6 +3,8 @@
  * "Figuras/Anime"; "" is the root. Files keep their folder in `metadata._path`.
  */
 
+import { i18n } from '@/plugins/i18n'
+
 export const ROOT_FOLDER = ''
 
 export interface FolderEntry {
@@ -62,7 +64,7 @@ export function childFolders(folder: string, folderPaths: string[], filePaths: s
 
 /** Breadcrumb trail from the root to `folder`. */
 export function folderBreadcrumbs(folder: string): Array<{ path: string; name: string }> {
-  const crumbs = [{ path: ROOT_FOLDER, name: 'All files' }]
+  const crumbs = [{ path: ROOT_FOLDER, name: i18n.global.t('files.folders.allFiles') }]
   if (!folder) return crumbs
   const parts = folder.split('/')
   for (let i = 1; i <= parts.length; i++) {
@@ -76,8 +78,8 @@ const INVALID_FOLDER_NAME = /[^\p{L}\p{N}_\-.() ]/u
 /** Validation message for a single folder name (no "/"), or null when valid. Mirrors the server rules. */
 export function validateFolderName(name: string): string | null {
   const trimmed = name.trim()
-  if (!trimmed) return 'Folder name cannot be empty'
-  if (trimmed === '.' || trimmed === '..' || trimmed.includes('..')) return 'Folder name cannot contain ".."'
-  if (INVALID_FOLDER_NAME.test(trimmed)) return 'Use letters, numbers, spaces and - _ . ( )'
+  if (!trimmed) return i18n.global.t('files.folders.invalidEmpty')
+  if (trimmed === '.' || trimmed === '..' || trimmed.includes('..')) return i18n.global.t('files.folders.invalidDots')
+  if (INVALID_FOLDER_NAME.test(trimmed)) return i18n.global.t('files.folders.invalidChars')
   return null
 }

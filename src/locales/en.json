@@ -113,5 +113,141 @@
     "requestErrorSubtitle": "There was a problem with your request. Please check and try again.",
     "connectionError": "Connection Error",
     "connectionErrorSubtitle": "Unable to connect to the server. Please check your connection."
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "unknown": "Unknown"
+  },
+  "time": {
+    "notAvailable": "N/A",
+    "justNow": "Just now",
+    "minutesAgo": "{n}m ago",
+    "hoursAgo": "{n}h ago",
+    "daysAgo": "{n}d ago",
+    "weeksAgo": "{n}w ago"
+  },
+  "files": {
+    "title": "File Storage",
+    "count": "{n} file | {n} files",
+    "search": "Search files",
+    "refresh": "Refresh",
+    "loading": "Loading files...",
+    "noData": "No files found",
+    "loadFailed": "Failed to load files",
+    "upload": {
+      "title": "Upload Files",
+      "hint": "Drag and drop files here or click to browse",
+      "select": "Select Files",
+      "failedShort": "Failed",
+      "uploaded": "Uploaded {name}",
+      "failed": "Failed to upload {name}"
+    },
+    "headers": {
+      "fileName": "File Name",
+      "type": "Type",
+      "material": "Material",
+      "temps": "Temps",
+      "plates": "Plates",
+      "model": "Model",
+      "printTime": "Print Time",
+      "filament": "Filament",
+      "created": "Created",
+      "actions": "Actions"
+    },
+    "filamentColor": "Filament color {color}",
+    "actions": {
+      "addToQueue": "Add to queue",
+      "analyze": "Trigger analysis",
+      "viewDetails": "View details",
+      "delete": "Delete file"
+    },
+    "confirmDelete": "Delete file \"{name}\"? This cannot be undone.",
+    "deleted": "File deleted successfully",
+    "deleteFailed": "Failed to delete file",
+    "analysisComplete": "Analysis complete! Found {n} thumbnail | Analysis complete! Found {n} thumbnails",
+    "analyzeFailed": "Failed to analyze file",
+    "folders": {
+      "allFiles": "All files",
+      "new": "New folder",
+      "rename": "Rename",
+      "delete": "Delete folder",
+      "promptNew": "New folder name",
+      "promptNewInside": "New folder inside \"{folder}\"",
+      "promptRename": "Rename folder \"{folder}\"",
+      "alreadyExists": "Folder \"{path}\" already exists",
+      "created": "Created folder {path}",
+      "createFailed": "Failed to create folder",
+      "renamed": "Renamed to {path} ({n} file) | Renamed to {path} ({n} files)",
+      "renameFailed": "Failed to rename folder",
+      "notEmpty": "Folder \"{folder}\" contains {n} file. Move or delete it first. | Folder \"{folder}\" contains {n} files. Move or delete them first.",
+      "confirmDelete": "Delete folder \"{folder}\" and its empty sub-folders?",
+      "deleted": "Deleted folder {folder}",
+      "deleteFailed": "Failed to delete folder",
+      "invalidEmpty": "Folder name cannot be empty",
+      "invalidDots": "Folder name cannot contain \"..\"",
+      "invalidChars": "Use letters, numbers, spaces and - _ . ( )"
+    },
+    "bulk": {
+      "deleteSelected": "Delete selected ({n})",
+      "moveSelected": "Move selected ({n})",
+      "deleteAllMatching": "Delete all matching ({n})",
+      "deleteAllInFolder": "Delete all in folder ({n})",
+      "deleteAll": "Delete all files ({n})",
+      "clearSelection": "Clear selection",
+      "progress": "Deleting {done} / {total}",
+      "confirmSelected": "Delete {n} selected file? This cannot be undone. | Delete {n} selected files? This cannot be undone.",
+      "confirmMatching": "Delete all {n} file(s) matching \"{query}\"? This cannot be undone.",
+      "confirmFolder": "Delete all {n} file(s) in folder \"{folder}\"? This cannot be undone.",
+      "confirmAll": "Delete ALL {n} file(s) in storage? This cannot be undone.",
+      "deleted": "Deleted {n} file | Deleted {n} files",
+      "deletedWithFailures": "Deleted {n} file(s), {failed} failed"
+    },
+    "move": {
+      "title": "Move {n} file | Move {n} files",
+      "destination": "Destination folder",
+      "hint": "Pick a folder or type a new one, e.g. Navidad/Árboles. Leave empty for All files.",
+      "move": "Move",
+      "moved": "Moved {n} file to {destination} | Moved {n} files to {destination}",
+      "movedWithFailures": "Moved {n} file(s) to {destination}, {failed} failed",
+      "failed": "Failed to move files"
+    },
+    "details": {
+      "title": "File Details",
+      "fileInfo": "File Information",
+      "name": "Name",
+      "format": "Format",
+      "size": "Size",
+      "hash": "Hash",
+      "storageId": "Storage ID",
+      "created": "Created",
+      "printMetadata": "Print Metadata",
+      "printTime": "Print Time",
+      "filament": "Filament",
+      "nozzleDiameter": "Nozzle Diameter",
+      "layerHeight": "Layer Height",
+      "totalLayers": "Total Layers",
+      "noMetadata": "No metadata available",
+      "thumbnails": "Thumbnails ({n})"
+    },
+    "queue": {
+      "title": "Queue File to Printers",
+      "file": "File",
+      "selectHint": "Select one or more printers to queue this file to",
+      "noPrinters": "No printers available",
+      "queueTo": "Queue to {n} Printer | Queue to {n} Printers",
+      "queued": "Queued file to {n} printer | Queued file to {n} printers",
+      "someFailed": "Failed to queue to {n} printer(s)",
+      "failed": "Failed to queue file"
+    },
+    "thumbnail": {
+      "title": "File Thumbnail",
+      "none": "No thumbnails available",
+      "resolution": "Resolution",
+      "format": "Format",
+      "size": "Size",
+      "alt": "Thumbnail {n}",
+      "cellAlt": "File thumbnail"
+    }
   }
 }

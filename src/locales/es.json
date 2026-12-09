@@ -113,5 +113,141 @@
     "requestErrorSubtitle": "Hubo un problema con tu solicitud. Revisa e inténtalo de nuevo.",
     "connectionError": "Error de conexión",
     "connectionErrorSubtitle": "No se pudo conectar con el servidor. Revisa tu conexión."
+  },
+  "common": {
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "unknown": "Desconocido"
+  },
+  "time": {
+    "notAvailable": "N/D",
+    "justNow": "Justo ahora",
+    "minutesAgo": "hace {n} min",
+    "hoursAgo": "hace {n} h",
+    "daysAgo": "hace {n} d",
+    "weeksAgo": "hace {n} sem"
+  },
+  "files": {
+    "title": "Almacenamiento de archivos",
+    "count": "{n} archivo | {n} archivos",
+    "search": "Buscar archivos",
+    "refresh": "Actualizar",
+    "loading": "Cargando archivos...",
+    "noData": "No se encontraron archivos",
+    "loadFailed": "No se pudieron cargar los archivos",
+    "upload": {
+      "title": "Subir archivos",
+      "hint": "Arrastra y suelta archivos aquí o haz clic para buscarlos",
+      "select": "Elegir archivos",
+      "failedShort": "Falló",
+      "uploaded": "{name} subido",
+      "failed": "No se pudo subir {name}"
+    },
+    "headers": {
+      "fileName": "Nombre",
+      "type": "Tipo",
+      "material": "Material",
+      "temps": "Temp.",
+      "plates": "Placas",
+      "model": "Modelo",
+      "printTime": "Tiempo",
+      "filament": "Filamento",
+      "created": "Creado",
+      "actions": "Acciones"
+    },
+    "filamentColor": "Color de filamento {color}",
+    "actions": {
+      "addToQueue": "Agregar a la cola",
+      "analyze": "Analizar archivo",
+      "viewDetails": "Ver detalles",
+      "delete": "Borrar archivo"
+    },
+    "confirmDelete": "¿Borrar el archivo \"{name}\"? No se puede deshacer.",
+    "deleted": "Archivo borrado",
+    "deleteFailed": "No se pudo borrar el archivo",
+    "analysisComplete": "¡Análisis terminado! Se encontró {n} miniatura | ¡Análisis terminado! Se encontraron {n} miniaturas",
+    "analyzeFailed": "No se pudo analizar el archivo",
+    "folders": {
+      "allFiles": "Todos los archivos",
+      "new": "Nueva carpeta",
+      "rename": "Renombrar",
+      "delete": "Borrar carpeta",
+      "promptNew": "Nombre de la nueva carpeta",
+      "promptNewInside": "Nueva carpeta dentro de \"{folder}\"",
+      "promptRename": "Renombrar la carpeta \"{folder}\"",
+      "alreadyExists": "La carpeta \"{path}\" ya existe",
+      "created": "Carpeta {path} creada",
+      "createFailed": "No se pudo crear la carpeta",
+      "renamed": "Renombrada a {path} ({n} archivo) | Renombrada a {path} ({n} archivos)",
+      "renameFailed": "No se pudo renombrar la carpeta",
+      "notEmpty": "La carpeta \"{folder}\" tiene {n} archivo. Muévelo o bórralo primero. | La carpeta \"{folder}\" tiene {n} archivos. Muévelos o bórralos primero.",
+      "confirmDelete": "¿Borrar la carpeta \"{folder}\" y sus subcarpetas vacías?",
+      "deleted": "Carpeta {folder} borrada",
+      "deleteFailed": "No se pudo borrar la carpeta",
+      "invalidEmpty": "El nombre de la carpeta no puede estar vacío",
+      "invalidDots": "El nombre de la carpeta no puede contener \"..\"",
+      "invalidChars": "Usa letras, números, espacios y - _ . ( )"
+    },
+    "bulk": {
+      "deleteSelected": "Borrar seleccionados ({n})",
+      "moveSelected": "Mover seleccionados ({n})",
+      "deleteAllMatching": "Borrar todos los resultados ({n})",
+      "deleteAllInFolder": "Borrar todo en la carpeta ({n})",
+      "deleteAll": "Borrar todos los archivos ({n})",
+      "clearSelection": "Quitar selección",
+      "progress": "Borrando {done} / {total}",
+      "confirmSelected": "¿Borrar {n} archivo seleccionado? No se puede deshacer. | ¿Borrar {n} archivos seleccionados? No se puede deshacer.",
+      "confirmMatching": "¿Borrar los {n} archivo(s) que coinciden con \"{query}\"? No se puede deshacer.",
+      "confirmFolder": "¿Borrar los {n} archivo(s) de la carpeta \"{folder}\"? No se puede deshacer.",
+      "confirmAll": "¿Borrar TODOS los {n} archivo(s) del almacenamiento? No se puede deshacer.",
+      "deleted": "Se borró {n} archivo | Se borraron {n} archivos",
+      "deletedWithFailures": "Se borraron {n} archivo(s), {failed} fallaron"
+    },
+    "move": {
+      "title": "Mover {n} archivo | Mover {n} archivos",
+      "destination": "Carpeta destino",
+      "hint": "Elige una carpeta o escribe una nueva, p. ej. Navidad/Árboles. Déjalo vacío para Todos los archivos.",
+      "move": "Mover",
+      "moved": "Se movió {n} archivo a {destination} | Se movieron {n} archivos a {destination}",
+      "movedWithFailures": "Se movieron {n} archivo(s) a {destination}, {failed} fallaron",
+      "failed": "No se pudieron mover los archivos"
+    },
+    "details": {
+      "title": "Detalles del archivo",
+      "fileInfo": "Información del archivo",
+      "name": "Nombre",
+      "format": "Formato",
+      "size": "Tamaño",
+      "hash": "Hash",
+      "storageId": "ID de almacenamiento",
+      "created": "Creado",
+      "printMetadata": "Datos de impresión",
+      "printTime": "Tiempo de impresión",
+      "filament": "Filamento",
+      "nozzleDiameter": "Diámetro de boquilla",
+      "layerHeight": "Altura de capa",
+      "totalLayers": "Total de capas",
+      "noMetadata": "No hay datos disponibles",
+      "thumbnails": "Miniaturas ({n})"
+    },
+    "queue": {
+      "title": "Agregar archivo a la cola",
+      "file": "Archivo",
+      "selectHint": "Elige una o más impresoras para agregar este archivo a su cola",
+      "noPrinters": "No hay impresoras disponibles",
+      "queueTo": "Agregar a {n} impresora | Agregar a {n} impresoras",
+      "queued": "Archivo agregado a la cola de {n} impresora | Archivo agregado a la cola de {n} impresoras",
+      "someFailed": "No se pudo agregar a la cola de {n} impresora(s)",
+      "failed": "No se pudo agregar el archivo a la cola"
+    },
+    "thumbnail": {
+      "title": "Miniatura del archivo",
+      "none": "No hay miniaturas disponibles",
+      "resolution": "Resolución",
+      "format": "Formato",
+      "size": "Tamaño",
+      "alt": "Miniatura {n}",
+      "cellAlt": "Miniatura del archivo"
+    }
   }
 }
