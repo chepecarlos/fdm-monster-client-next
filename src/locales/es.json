@@ -7,7 +7,7 @@
   },
   "nav": {
     "dashboard": "Panel",
-    "printerGrid": "Cuadrícula de impresoras",
+    "printerGrid": "Vista de impresoras",
     "printers": "Impresoras",
     "cameras": "Cámaras",
     "printJobs": "Trabajos de impresión",
@@ -20,7 +20,7 @@
     "printQueue": "Cola de impresión",
     "cameras": "Cámaras",
     "printerList": "Lista de impresoras",
-    "printerGrid": "Cuadrícula de impresoras",
+    "printerGrid": "Vista de impresoras",
     "settings": "Configuración",
     "files": "Archivos",
     "maintenanceLogs": "Registro de mantenimiento",
@@ -128,7 +128,7 @@
     "weeksAgo": "hace {n} sem"
   },
   "files": {
-    "title": "Almacenamiento de archivos",
+    "title": "Biblioteca",
     "count": "{n} archivo | {n} archivos",
     "search": "Buscar archivos",
     "refresh": "Actualizar",
@@ -148,7 +148,7 @@
       "type": "Tipo",
       "material": "Material",
       "temps": "Temp.",
-      "plates": "Placas",
+      "plates": "Bandejas",
       "model": "Modelo",
       "printTime": "Tiempo",
       "filament": "Filamento",
@@ -199,7 +199,7 @@
       "confirmSelected": "¿Borrar {n} archivo seleccionado? No se puede deshacer. | ¿Borrar {n} archivos seleccionados? No se puede deshacer.",
       "confirmMatching": "¿Borrar los {n} archivo(s) que coinciden con \"{query}\"? No se puede deshacer.",
       "confirmFolder": "¿Borrar los {n} archivo(s) de la carpeta \"{folder}\"? No se puede deshacer.",
-      "confirmAll": "¿Borrar TODOS los {n} archivo(s) del almacenamiento? No se puede deshacer.",
+      "confirmAll": "¿Borrar TODOS los {n} archivo(s) de la biblioteca? No se puede deshacer.",
       "deleted": "Se borró {n} archivo | Se borraron {n} archivos",
       "deletedWithFailures": "Se borraron {n} archivo(s), {failed} fallaron"
     },
