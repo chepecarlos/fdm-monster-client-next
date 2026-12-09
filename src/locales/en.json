@@ -1,0 +1,117 @@
+{
+  "language": {
+    "label": "Language",
+    "automatic": "Automatic ({language})",
+    "changed": "Language changed to {language}",
+    "saveFailed": "Could not save your language on the server, it only applies to this browser"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "printerGrid": "Printer Grid",
+    "printers": "Printers",
+    "cameras": "Cameras",
+    "printJobs": "Print Jobs",
+    "files": "Files",
+    "maintenance": "Maintenance",
+    "settings": "Settings"
+  },
+  "pageTitle": {
+    "printJobs": "Print Jobs",
+    "printQueue": "Print Queue",
+    "cameras": "Cameras",
+    "printerList": "Printer List",
+    "printerGrid": "Printer Grid",
+    "settings": "Settings",
+    "files": "Files",
+    "maintenanceLogs": "Maintenance Logs",
+    "settingsSection": "Settings - {section}",
+    "settingsSections": {
+      "floors": "Floors",
+      "printer": "Printer",
+      "emergencyCommands": "Emergency Commands",
+      "serverProtection": "Server Protection",
+      "users": "Users",
+      "account": "Account",
+      "softwareUpgrade": "Software Upgrade",
+      "diagnostics": "Diagnostics",
+      "experimental": "Experimental",
+      "debugSocket": "SocketIO Debug",
+      "about": "About"
+    }
+  },
+  "topBar": {
+    "account": "Account",
+    "openProfile": "Open Profile",
+    "logout": "Logout",
+    "logoutTooltip": "Go back to login",
+    "authExpiry": "Auth Expiry: {expiry}"
+  },
+  "login": {
+    "welcome": "Welcome back! Please enter your details",
+    "username": "Username",
+    "password": "Password",
+    "login": "Login",
+    "register": "Register new account",
+    "registerDisabled": "Register new account (not enabled)",
+    "logoutReason": "Reason for automatic logout: {reason}",
+    "accountNotVerifiedHelp": "Please ask your administrator to verify your account and try again.",
+    "passwordChangeRequiredHelp": "Your password needs to be changed. This feature is sadly not finished",
+    "errorTitle": "Error logging in",
+    "errorSubtitle": "Please test your connection and try again.",
+    "errorStatus": "Error logging in - status code {status}"
+  },
+  "auth": {
+    "reason": {
+      "incorrectCredentials": "Incorrect credentials",
+      "invalidOrExpiredRefreshToken": "Invalid or expired refresh token",
+      "invalidOrExpiredAuthToken": "Invalid or expired auth token",
+      "passwordChangeRequired": "Password change required",
+      "loginRequired": "Login required",
+      "accountNotVerified": "Account not verified",
+      "unknown": "Authentication error"
+    }
+  },
+  "appLoader": {
+    "permissionDenied": "Permission denied",
+    "authenticationFailed": "Authentication failed, going back to login",
+    "loadingApp": "Loading app",
+    "accountNotVerified": "Account not verified, please ask an administrator to verify your account.",
+    "passwordChangeRequired": "Password change required, please change your password.",
+    "refreshingLogin": "Refreshing login",
+    "loginExpired": "Login expired, going back to login",
+    "loadErrorTitle": "Error",
+    "loadErrorSubtitle": "Error when loading settings, features and/or profile.",
+    "loadingMessages": [
+      "Loading FDM Monster",
+      "Loading it all",
+      "Loading features",
+      "Loading what needs to be loaded",
+      "Farming potatoes",
+      "Wiping the floor",
+      "Cleaning cobwebs",
+      "Loading filament.dll",
+      "Loading 3D_printer.exe",
+      "Loading spools",
+      "Forking PrusaSlicer",
+      "Filling progress bar",
+      "Eating printed spaghetti"
+    ]
+  },
+  "errors": {
+    "generic": "An error occurred",
+    "unexpected": "An unexpected error occurred",
+    "serverError": "Server Error",
+    "serverErrorUnexpected": "The server encountered an unexpected error. Please try again later.",
+    "serverErrorDifficulties": "The server is experiencing difficulties. Please try again later.",
+    "notFound": "Resource Not Found",
+    "notFoundSubtitle": "The requested resource could not be found.",
+    "accessDenied": "Access Denied",
+    "accessDeniedSubtitle": "You do not have permission to access this resource.",
+    "authenticationRequired": "Authentication Required",
+    "authenticationRequiredSubtitle": "Please log in to continue.",
+    "requestError": "Request Error",
+    "requestErrorSubtitle": "There was a problem with your request. Please check and try again.",
+    "connectionError": "Connection Error",
+    "connectionErrorSubtitle": "Unable to connect to the server. Please check your connection."
+  }
+}
