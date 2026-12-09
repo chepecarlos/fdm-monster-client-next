@@ -22,6 +22,7 @@ export interface FileMetadata {
     nozzleDiameterMm?: number
     layerHeight?: number
     totalLayers?: number
+    filamentColors?: string[] | null
     // Virtual folder ("Navidad", "Figuras/Anime"); missing = root
     _path?: string
     [key: string]: any
