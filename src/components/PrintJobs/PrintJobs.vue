@@ -403,7 +403,14 @@
                 </template>
               </v-chip>
             </div>
-            <span v-else class="text-medium-emphasis">-</span>
+            <span v-else-if="!item.filamentColors?.length && !filamentTypesOf(item).length" class="text-medium-emphasis">-</span>
+            <div
+              v-if="item.filamentColors?.length || filamentTypesOf(item).length"
+              class="d-flex flex-wrap align-center ga-1 mt-1"
+            >
+              <FilamentColorDots :colors="item.filamentColors" />
+              <span class="text-caption text-medium-emphasis">{{ filamentTypesOf(item).join(', ') }}</span>
+            </div>
           </template>
 
           <!-- Actions Column -->
@@ -935,6 +942,8 @@ import { translateJobStatus } from '@/shared/job-status.i18n'
 import PrinterTagFilter from '@/components/Generic/Filters/PrinterTagFilter.vue'
 import PrinterTypeFilter from '@/components/Generic/Filters/PrinterTypeFilter.vue'
 import { useSnackbar } from '@/shared/snackbar.composable'
+import FilamentColorDots from '@/components/Generic/Filament/FilamentColorDots.vue'
+import { uniqueFilamentTypes } from '@/utils/filament.util'
 import { useDialog } from '@/shared/dialog.composable'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import { formatDate, formatRelativeTime, formatDuration } from '@/utils/date-time.utils'
@@ -943,8 +952,13 @@ const { t } = useI18n()
 
 const route = useRoute()
 
-// Tab state
-const activeTab = ref('jobs')
+// Tab state (?tab=queue opens the queue, e.g. from the queue menu)
+const tabFromRoute = () => (route.query.tab === 'queue' ? 'queue' : 'jobs')
+const activeTab = ref(tabFromRoute())
+
+watch(() => route.query.tab, () => {
+  activeTab.value = tabFromRoute()
+})
 
 // Watch for tab changes to load queue data
 watch(activeTab, (newTab) => {
@@ -952,6 +966,9 @@ watch(activeTab, (newTab) => {
     loadQueue()
   }
 })
+
+const filamentTypesOf = (item: any): string[] =>
+  uniqueFilamentTypes(activeTab.value === 'jobs' ? item.metadata?.filamentType : item.filamentType)
 
 // Jobs tab state
 const printJobs = ref<PrintJobDto[]>([])
@@ -1218,6 +1235,9 @@ onMounted(async () => {
 
   await loadPrintJobs()
   await loadTags()
+  if (activeTab.value === 'queue') {
+    await loadQueue()
+  }
 })
 
 const loadPrintJobs = async () => {
