@@ -1320,6 +1320,8 @@
     "bedLevel": "Bed leveling",
     "flowCalibrate": "Flow calibration",
     "timelapse": "Timelapse",
-    "print": "Print"
+    "print": "Print",
+    "readFailed": "Could not read the loaded filaments from the printer, nothing was sent. Try again in a moment.",
+    "printerBusy": "The printer is already printing. Wait until it finishes before sending another job."
   }
 }

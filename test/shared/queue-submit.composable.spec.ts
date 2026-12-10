@@ -34,7 +34,7 @@ describe('useQueueSubmit', () => {
 
     expect(submitted).toBe(true)
     expect(handleAsync).not.toHaveBeenCalled()
-    expect(submitToPrinter).toHaveBeenCalledWith(5, 1)
+    expect(submitToPrinter).toHaveBeenCalledWith(5, 1, undefined)
   })
 
   it('asks for the tool heads on a U1 and submits the chosen map', async () => {
@@ -63,11 +63,19 @@ describe('useQueueSubmit', () => {
     expect(submitToPrinter).not.toHaveBeenCalled()
   })
 
-  it('submits without a map when the mapping cannot be read', async () => {
-    getFilamentMapping.mockRejectedValue(new Error('502'))
-    vi.spyOn(console, 'warn').mockImplementation(() => {})
+  it('does not submit when the mapping cannot be read', async () => {
+    getFilamentMapping.mockRejectedValue({ response: { data: { message: 'timeout of 10000ms exceeded' } } })
 
-    expect(await useQueueSubmit().submitQueuedJob(5, 6, 'aranna.gcode')).toBe(true)
-    expect(submitToPrinter).toHaveBeenCalledWith(5, 6)
+    await expect(useQueueSubmit().submitQueuedJob(5, 6, 'aranna.gcode')).rejects.toThrow(
+      /nothing was sent.*timeout of 10000ms exceeded/
+    )
+    expect(submitToPrinter).not.toHaveBeenCalled()
+  })
+
+  it('explains when the printer is already printing', async () => {
+    getFilamentMapping.mockResolvedValue({ supported: false })
+    submitToPrinter.mockRejectedValue({ response: { status: 409, data: { message: 'Printer 6 is already printing' } } })
+
+    await expect(useQueueSubmit().submitQueuedJob(5, 6, 'a.gcode')).rejects.toThrow(/already printing/)
   })
 })

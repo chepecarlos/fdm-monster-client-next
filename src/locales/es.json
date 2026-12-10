@@ -1320,6 +1320,8 @@
     "bedLevel": "Nivelar cama",
     "flowCalibrate": "Calibrar flujo",
     "timelapse": "Timelapse",
-    "print": "Imprimir"
+    "print": "Imprimir",
+    "readFailed": "No se pudieron leer los filamentos cargados en la impresora; no se envió nada. Inténtalo de nuevo en un momento.",
+    "printerBusy": "La impresora ya está imprimiendo. Espera a que termine antes de enviar otro trabajo."
   }
 }

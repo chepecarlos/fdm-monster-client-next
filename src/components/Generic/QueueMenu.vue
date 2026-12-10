@@ -191,9 +191,9 @@ const submitJobToPrinter = async (jobId: number, printerId: number, fileName: st
     if (!submitted) return
     snackbar.info(t('queueMenu.submitted'))
     await refetch()
-  } catch (err) {
+  } catch (err: any) {
     console.error('Failed to submit job:', err)
-    snackbar.error(t('queueMenu.submitFailed'))
+    snackbar.error(err?.response?.data?.message || err?.message || t('queueMenu.submitFailed'))
   }
 }
 </script>
