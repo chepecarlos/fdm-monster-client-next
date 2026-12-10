@@ -120,7 +120,7 @@
                     <v-list-item
                       v-for="printer in plate.printers"
                       :key="printer.printerId"
-                      @click="submitJobToPrinter(plate.jobId, printer.printerId)"
+                      @click="submitJobToPrinter(plate.jobId, printer.printerId, plate.fileName, printer.printerName)"
                     >
                       <template #prepend>
                         <v-icon size="small">print</v-icon>
@@ -163,7 +163,7 @@
 import { useI18n } from 'vue-i18n'
 import { ref, computed, mergeProps } from "vue";
 import { useGlobalQueueQuery } from '@/queries/global-queue.query'
-import { PrintQueueService } from '@/backend/print-queue.service'
+import { useQueueSubmit } from '@/shared/queue-submit.composable'
 import { useSnackbar } from '@/shared/snackbar.composable'
 import { formatDuration } from '@/utils/date-time.utils'
 import { RouteNames } from '@/router/route-names'
@@ -183,9 +183,12 @@ const totalJobs = computed(() => queueData.value?.totalJobs || 0)
 const plates = computed(() => queueData.value?.plates || [])
 const error = computed(() => queryError.value?.message || null)
 
-const submitJobToPrinter = async (jobId: number, printerId: number) => {
+const { submitQueuedJob } = useQueueSubmit()
+
+const submitJobToPrinter = async (jobId: number, printerId: number, fileName: string, printerName?: string) => {
   try {
-    await PrintQueueService.submitToPrinter(jobId, printerId)
+    const submitted = await submitQueuedJob(jobId, printerId, fileName, printerName)
+    if (!submitted) return
     snackbar.info(t('queueMenu.submitted'))
     await refetch()
   } catch (err) {
