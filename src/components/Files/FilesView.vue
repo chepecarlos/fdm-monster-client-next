@@ -471,6 +471,22 @@
               </v-tooltip>
             </v-btn>
             <v-btn
+              icon="download"
+              size="small"
+              variant="text"
+              color="primary"
+              :loading="downloadingFiles.has(item.fileStorageId)"
+              @click="downloadFile(item)"
+            >
+              <v-icon>download</v-icon>
+              <v-tooltip
+                activator="parent"
+                location="top"
+              >
+                {{ t('files.actions.download') }}
+              </v-tooltip>
+            </v-btn>
+            <v-btn
               icon="delete"
               size="small"
               variant="text"
@@ -851,6 +867,27 @@ const deleteAllShownFiles = async () => {
   }
   bulkMode.value = 'all'
   await deleteFilesInBulk(ids)
+}
+
+const downloadingFiles = ref<Set<string>>(new Set())
+
+const downloadFile = async (file: FileMetadata) => {
+  if (downloadingFiles.value.has(file.fileStorageId)) {
+    return
+  }
+
+  downloadingFiles.value.add(file.fileStorageId)
+  try {
+    await FileStorageService.downloadFile(
+      file.fileStorageId,
+      file.metadata?._originalFileName || file.fileName
+    )
+  } catch (error) {
+    console.error('Failed to download file:', error)
+    snackbar.error(t('files.downloadFailed'))
+  } finally {
+    downloadingFiles.value.delete(file.fileStorageId)
+  }
 }
 
 const analyzeFile = async (file: FileMetadata) => {

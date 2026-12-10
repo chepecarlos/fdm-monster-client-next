@@ -174,7 +174,8 @@
       "addToQueue": "Agregar a la cola",
       "analyze": "Analizar archivo",
       "viewDetails": "Ver detalles",
-      "delete": "Borrar archivo"
+      "delete": "Borrar archivo",
+      "download": "Descargar archivo"
     },
     "confirmDelete": "¿Borrar el archivo \"{name}\"? No se puede deshacer.",
     "deleted": "Archivo borrado",
@@ -262,7 +263,8 @@
       "size": "Tamaño",
       "alt": "Miniatura {n}",
       "cellAlt": "Miniatura del archivo"
-    }
+    },
+    "downloadFailed": "No se pudo descargar el archivo"
   },
   "printerState": {
     "disabled": "Deshabilitada",

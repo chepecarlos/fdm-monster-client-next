@@ -174,7 +174,8 @@
       "addToQueue": "Add to queue",
       "analyze": "Trigger analysis",
       "viewDetails": "View details",
-      "delete": "Delete file"
+      "delete": "Delete file",
+      "download": "Download file"
     },
     "confirmDelete": "Delete file \"{name}\"? This cannot be undone.",
     "deleted": "File deleted successfully",
@@ -262,7 +263,8 @@
       "size": "Size",
       "alt": "Thumbnail {n}",
       "cellAlt": "File thumbnail"
-    }
+    },
+    "downloadFailed": "Failed to download file"
   },
   "printerState": {
     "disabled": "Disabled",
