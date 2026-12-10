@@ -3,7 +3,7 @@
     <v-card v-if="context">
       <v-card-title class="d-flex align-center">
         <v-icon class="mr-2">palette</v-icon>
-        <span>Choose the tool head for each filament</span>
+        <span>{{ t('filamentMap.title') }}</span>
       </v-card-title>
       <v-card-subtitle class="text-wrap">
         {{ context.fileName }}<span v-if="context.printerName"> → {{ context.printerName }}</span>
@@ -17,7 +17,7 @@
           density="compact"
           class="mb-4"
         >
-          The filaments of this file could not be read; the printer will use its default tool heads.
+          {{ t('filamentMap.unknownFilaments') }}
         </v-alert>
 
         <div
@@ -29,7 +29,7 @@
           <div class="d-flex align-center ga-2 slot-label">
             <span class="filament-color-dot" :style="{ backgroundColor: row.slot.color ?? 'transparent' }" />
             <div>
-              <div class="text-body-2 font-weight-medium">Filament {{ row.slot.tool + 1 }}</div>
+              <div class="text-body-2 font-weight-medium">{{ t('filamentMap.filament', { n: row.slot.tool + 1 }) }}</div>
               <div class="text-caption text-medium-emphasis">
                 {{ row.slot.type ?? '?' }}<span v-if="row.slot.grams"> · {{ row.slot.grams.toFixed(1) }} g</span>
               </div>
@@ -81,15 +81,15 @@
         <v-divider class="my-3" />
 
         <div class="d-flex flex-wrap ga-4">
-          <v-checkbox v-model="bedLevel" label="Bed leveling" density="compact" hide-details />
-          <v-checkbox v-model="flowCalibrate" label="Flow calibration" density="compact" hide-details />
-          <v-checkbox v-model="timelapse" label="Timelapse" density="compact" hide-details />
+          <v-checkbox v-model="bedLevel" :label="t('filamentMap.bedLevel')" density="compact" hide-details />
+          <v-checkbox v-model="flowCalibrate" :label="t('filamentMap.flowCalibrate')" density="compact" hide-details />
+          <v-checkbox v-model="timelapse" :label="t('filamentMap.timelapse')" density="compact" hide-details />
         </div>
       </v-card-text>
 
       <v-card-actions>
         <v-spacer />
-        <v-btn variant="text" @click="cancel()">Cancel</v-btn>
+        <v-btn variant="text" @click="cancel()">{{ t('common.cancel') }}</v-btn>
         <v-btn
           color="success"
           variant="elevated"
@@ -98,7 +98,7 @@
           data-testid="filament-map-print"
           @click="print()"
         >
-          Print
+          {{ t('filamentMap.print') }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -107,11 +107,13 @@
 
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import BaseDialog from '@/components/Generic/Dialogs/BaseDialog.vue'
 import { DialogName } from './dialog.constants'
 import { useDialog } from '@/shared/dialog.composable'
 import type { FilamentMapDialogContext, FilamentMapDialogOutput } from './dialog.types'
 
+const { t } = useI18n()
 const dialogId = DialogName.FilamentMapDialog
 const dialog = useDialog<typeof dialogId, FilamentMapDialogContext, FilamentMapDialogOutput | undefined>(dialogId)
 
@@ -130,7 +132,7 @@ const headItems = computed(() =>
   (context.value?.mapping.loaded ?? []).map((head) => ({
     value: head.head,
     color: head.color,
-    title: `Head ${ head.head + 1 }` + (head.loaded ? ` · ${ [head.type, head.vendor].filter(Boolean).join(' ') }` : ' · empty'),
+    title: t('filamentMap.head', { n: head.head + 1 }) + (head.loaded ? ` · ${ [head.type, head.vendor].filter(Boolean).join(' ') }` : ` · ${ t('filamentMap.empty') }`),
     props: { disabled: !head.loaded }
   }))
 )
@@ -143,15 +145,15 @@ const rows = computed(() => {
     const head = mapping.loaded.find((h) => h.head === headIndex)
     const warnings: string[] = []
     if (headIndex === null || headIndex === undefined) {
-      warnings.push('No filament loaded')
+      warnings.push(t('filamentMap.noFilament'))
     } else if (head && slot.type && head.type && slot.type.toUpperCase() !== head.type.toUpperCase()) {
-      warnings.push(`File expects ${ slot.type }, head has ${ head.type }`)
+      warnings.push(t('filamentMap.typeMismatch', { expected: slot.type, loaded: head.type }))
     }
     const sharedWith = mapping.required.filter(
       (other) => other.tool !== slot.tool && headIndex !== null && selectedHeads.value[other.tool] === headIndex
     )
     if (sharedWith.length) {
-      warnings.push(`Same head as filament ${ sharedWith.map((o) => o.tool + 1).join(', ') }`)
+      warnings.push(t('filamentMap.sharedHead', { list: sharedWith.map((o) => o.tool + 1).join(', ') }))
     }
     return { slot, warnings }
   })

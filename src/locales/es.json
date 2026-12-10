@@ -1307,5 +1307,19 @@
     "created": "Cuenta creada, ya puedes iniciar sesión",
     "welcome": "¡Bienvenido! Registra tu cuenta",
     "username": "Usuario"
+  },
+  "filamentMap": {
+    "title": "Elige el cabezal de cada filamento",
+    "unknownFilaments": "No se pudieron leer los filamentos de este archivo; la impresora usará sus cabezales por defecto.",
+    "filament": "Filamento {n}",
+    "head": "Cabezal {n}",
+    "empty": "vacío",
+    "noFilament": "Sin filamento cargado",
+    "typeMismatch": "El archivo pide {expected}, el cabezal tiene {loaded}",
+    "sharedHead": "Mismo cabezal que el filamento {list}",
+    "bedLevel": "Nivelar cama",
+    "flowCalibrate": "Calibrar flujo",
+    "timelapse": "Timelapse",
+    "print": "Imprimir"
   }
 }

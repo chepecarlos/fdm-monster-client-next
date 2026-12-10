@@ -1307,5 +1307,19 @@
     "created": "Account created, please login",
     "welcome": "Welcome! Please register your account",
     "username": "Username"
+  },
+  "filamentMap": {
+    "title": "Choose the tool head for each filament",
+    "unknownFilaments": "The filaments of this file could not be read; the printer will use its default tool heads.",
+    "filament": "Filament {n}",
+    "head": "Head {n}",
+    "empty": "empty",
+    "noFilament": "No filament loaded",
+    "typeMismatch": "File expects {expected}, head has {loaded}",
+    "sharedHead": "Same head as filament {list}",
+    "bedLevel": "Bed leveling",
+    "flowCalibrate": "Flow calibration",
+    "timelapse": "Timelapse",
+    "print": "Print"
   }
 }
