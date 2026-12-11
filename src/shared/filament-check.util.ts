@@ -19,6 +19,18 @@ export function colorDistance(a: string | null, b: string | null): number {
   return Math.sqrt((2 + rMean / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rMean) / 256) * db * db)
 }
 
+const tokens = (material: string) => material.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean)
+
+/**
+ * Spoolman materials are often more specific than the slicer type ("Hyper PLA Plus", "PLA PLUS" for "PLA"):
+ * the same material when every word of the slicer type is in the spool material, or the other way round.
+ */
+export function sameMaterial(fileType: string, spoolMaterial: string): boolean {
+  const file = tokens(fileType)
+  const spool = tokens(spoolMaterial)
+  return file.every((t) => spool.includes(t)) || spool.every((t) => file.includes(t))
+}
+
 export type FilamentCheckWarning =
   | { key: 'noSpool' }
   | { key: 'typeMismatch'; expected: string; loaded: string }
@@ -33,7 +45,7 @@ export function checkFilament(slot: FilamentSlot, tool: LoadedFilament | undefin
   if (!tool?.loaded) return [{ key: 'noSpool' }]
 
   const warnings: FilamentCheckWarning[] = []
-  if (slot.type && tool.type && slot.type.toUpperCase() !== tool.type.toUpperCase()) {
+  if (slot.type && tool.type && !sameMaterial(slot.type, tool.type)) {
     warnings.push({ key: 'typeMismatch', expected: slot.type, loaded: tool.type })
   }
   if (colorDistance(slot.color, tool.color) > SAME_COLOR_DISTANCE) {
