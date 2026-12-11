@@ -162,7 +162,7 @@
     },
     "headers": {
       "fileName": "Nombre",
-      "type": "Tipo",
+      "type": "Slicer",
       "material": "Material",
       "temps": "Temp.",
       "plates": "Bandejas",

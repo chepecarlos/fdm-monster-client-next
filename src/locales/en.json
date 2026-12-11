@@ -162,7 +162,7 @@
     },
     "headers": {
       "fileName": "File Name",
-      "type": "Type",
+      "type": "Slicer",
       "material": "Material",
       "temps": "Temps",
       "plates": "Plates",

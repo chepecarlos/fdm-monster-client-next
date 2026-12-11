@@ -256,18 +256,20 @@
             </div>
           </template>
 
-          <!-- Printer Type Column -->
+          <!-- Slicer Column: where the file comes from -->
           <template #item.printerType="{ item }">
-            <v-avatar
-              size="32"
-              v-if="getPrinterTypeLogo(item.metadata || {}, item.fileFormat)"
-              rounded="0"
+            <v-chip
+              v-if="getSlicerInfo(item.metadata)"
+              size="small"
+              variant="tonal"
+              :color="getSlicerInfo(item.metadata)!.color"
+              data-testid="file-slicer"
             >
-              <v-img
-                :src="getPrinterTypeLogo(item.metadata || {}, item.fileFormat)"
-                contain
-              />
-            </v-avatar>
+              {{ getSlicerInfo(item.metadata)!.name }}
+              <v-tooltip activator="parent" location="top">
+                {{ [getSlicerInfo(item.metadata)!.name, getSlicerInfo(item.metadata)!.version].filter(Boolean).join(' ') }}<template v-if="item.metadata?.printerModel"> · {{ item.metadata.printerModel }}</template>
+              </v-tooltip>
+            </v-chip>
             <span
               v-else
               class="text-medium-emphasis"
@@ -576,7 +578,7 @@ import { usePrinterStore } from '@/store/printer.store'
 import { useSnackbar } from '@/shared/snackbar.composable'
 import { formatFileSize } from '@/utils/file-size.util'
 import { formatDate, formatRelativeTime, formatDuration } from '@/utils/date-time.utils'
-import { getPrinterTypeLogo } from '@/shared/printer-types.constants'
+import { getSlicerInfo } from '@/shared/slicer-info.util'
 import FileDetailsDialog from './FileDetailsDialog.vue'
 import QueueFileDialog from './QueueFileDialog.vue'
 
