@@ -16,11 +16,18 @@ export function useQueueSubmit() {
     DialogName.FilamentMapDialog
   )
 
+  // The server answers 400 for a 3MF project that has no sliced G-code
+  function isNotSliced(error: any) {
+    const data = error?.response?.data
+    return error?.response?.status === 400 && /without sliced G-code/i.test(`${ data?.message ?? '' } ${ data?.error ?? '' }`)
+  }
+
   async function submit(jobId: number, printerId: number, filamentMap?: FilamentMapDialogOutput['filamentMap']) {
     try {
       await PrintQueueService.submitToPrinter(jobId, printerId, filamentMap ?? undefined)
     } catch (error: any) {
       if (error?.response?.status === 409) throw new Error(i18n.global.t('filamentMap.printerBusy'))
+      if (isNotSliced(error)) throw new Error(i18n.global.t('filamentMap.notSliced'))
       throw error
     }
   }
@@ -35,6 +42,7 @@ export function useQueueSubmit() {
     try {
       mapping = await PrintQueueService.getFilamentMapping(printerId, jobId)
     } catch (error: any) {
+      if (isNotSliced(error)) throw new Error(i18n.global.t('filamentMap.notSliced'))
       // Never fall back to a plain submit: on a U1 that would start with the default tool heads.
       // The printer can be busy (bed leveling) or offline; the user can retry in a moment.
       const detail = error?.response?.data?.message || error?.message

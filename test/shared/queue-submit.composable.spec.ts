@@ -78,4 +78,13 @@ describe('useQueueSubmit', () => {
 
     await expect(useQueueSubmit().submitQueuedJob(5, 6, 'a.gcode')).rejects.toThrow(/already printing/)
   })
+
+  it('explains a 3MF project without sliced G-code and sends nothing', async () => {
+    getFilamentMapping.mockRejectedValue({
+      response: { status: 400, data: { error: 'project.3mf is a 3MF project without sliced G-code. Slice it' } }
+    })
+
+    await expect(useQueueSubmit().submitQueuedJob(5, 6, 'project.3mf')).rejects.toThrow(/without sliced G-code, nothing was sent/)
+    expect(submitToPrinter).not.toHaveBeenCalled()
+  })
 })

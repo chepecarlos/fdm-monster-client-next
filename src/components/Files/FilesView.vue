@@ -237,6 +237,16 @@
               <div class="text-caption text-medium-emphasis">
                 {{ item.fileFormat.toUpperCase() }} •
                 {{ formatFileSize(item.fileSize) }}
+                <v-chip
+                  v-if="item.fileFormat === '3mf' && item.metadata?.hasGcode === false"
+                  class="ml-1"
+                  color="warning"
+                  size="x-small"
+                  variant="tonal"
+                >
+                  {{ t('files.notSliced') }}
+                  <v-tooltip activator="parent" location="top">{{ t('files.notSlicedHint') }}</v-tooltip>
+                </v-chip>
                 <template v-if="folderOf(item) !== currentFolder">
                   •
                   <v-icon size="x-small">folder</v-icon>

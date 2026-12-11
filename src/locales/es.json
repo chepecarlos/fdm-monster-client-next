@@ -143,6 +143,8 @@
     "weeksAgo": "hace {n} sem"
   },
   "files": {
+    "notSliced": "Sin laminar",
+    "notSlicedHint": "Proyecto 3MF sin G-code laminado: lamínalo y exporta el G-code de la placa antes de imprimir.",
     "title": "Biblioteca",
     "count": "{n} archivo | {n} archivos",
     "search": "Buscar archivos",
@@ -1329,6 +1331,7 @@
     "timelapse": "Timelapse",
     "print": "Imprimir",
     "readFailed": "No se pudieron leer los filamentos cargados en la impresora; no se envió nada. Inténtalo de nuevo en un momento.",
-    "printerBusy": "La impresora ya está imprimiendo. Espera a que termine antes de enviar otro trabajo."
+    "printerBusy": "La impresora ya está imprimiendo. Espera a que termine antes de enviar otro trabajo.",
+    "notSliced": "Este 3MF es un proyecto sin G-code laminado; no se envió nada. Lamínalo y exporta el G-code de la placa (.gcode o .gcode.3mf) y vuelve a subirlo."
   }
 }

@@ -143,6 +143,8 @@
     "weeksAgo": "{n}w ago"
   },
   "files": {
+    "notSliced": "Not sliced",
+    "notSlicedHint": "3MF project without sliced G-code: slice it and export the plate G-code before printing.",
     "title": "File Storage",
     "count": "{n} file | {n} files",
     "search": "Search files",
@@ -1329,6 +1331,7 @@
     "timelapse": "Timelapse",
     "print": "Print",
     "readFailed": "Could not read the loaded filaments from the printer, nothing was sent. Try again in a moment.",
-    "printerBusy": "The printer is already printing. Wait until it finishes before sending another job."
+    "printerBusy": "The printer is already printing. Wait until it finishes before sending another job.",
+    "notSliced": "This 3MF is a project without sliced G-code, nothing was sent. Slice it and export the plate G-code (.gcode or .gcode.3mf), then upload it again."
   }
 }
