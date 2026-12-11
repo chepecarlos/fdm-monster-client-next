@@ -1,7 +1,21 @@
-import type { FilamentSlot, LoadedFilament } from '@/backend/print-queue.service'
+import type { FilamentMappingDto, FilamentSlot, LoadedFilament } from '@/backend/print-queue.service'
+import type { FilamentSettings } from '@/models/settings/settings.model'
 
 /** Colors closer than this ("redmean" distance) are treated as the same filament color */
 export const SAME_COLOR_DISTANCE = 150
+
+export const defaultFilamentSettings: FilamentSettings = {
+  reviewMode: 'always',
+  colorTolerance: SAME_COLOR_DISTANCE,
+  extraGrams: 0,
+  checkMaterial: true,
+  blockOnWarnings: false
+}
+
+/** Start options of the Snapmaker U1 when the filament dialog is not shown */
+export const defaultStartFlags = { bedLevel: true, flowCalibrate: true, timelapse: false }
+
+export type FilamentCheckOptions = Pick<FilamentSettings, 'colorTolerance' | 'extraGrams' | 'checkMaterial'>
 
 function rgb(color: string): [number, number, number] {
   const hex = color.replace('#', '')
@@ -33,27 +47,113 @@ export function sameMaterial(fileType: string, spoolMaterial: string): boolean {
 
 export type FilamentCheckWarning =
   | { key: 'noSpool' }
+  | { key: 'noFilament' }
   | { key: 'typeMismatch'; expected: string; loaded: string }
   | { key: 'colorMismatch' }
   | { key: 'notEnough'; needed: string; remaining: string }
+  | { key: 'sharedHead'; list: string }
 
 /**
  * Warnings for a filament of the file against the spool selected in the same tool (OctoPrint + Spoolman).
  * Unknown values (no color, no remaining weight) never warn.
  */
-export function checkFilament(slot: FilamentSlot, tool: LoadedFilament | undefined): FilamentCheckWarning[] {
+export function checkFilament(
+  slot: FilamentSlot,
+  tool: LoadedFilament | undefined,
+  options: FilamentCheckOptions = defaultFilamentSettings
+): FilamentCheckWarning[] {
   if (!tool?.loaded) return [{ key: 'noSpool' }]
 
   const warnings: FilamentCheckWarning[] = []
-  if (slot.type && tool.type && !sameMaterial(slot.type, tool.type)) {
+  if (options.checkMaterial && slot.type && tool.type && !sameMaterial(slot.type, tool.type)) {
     warnings.push({ key: 'typeMismatch', expected: slot.type, loaded: tool.type })
   }
-  if (colorDistance(slot.color, tool.color) > SAME_COLOR_DISTANCE) {
+  if (colorDistance(slot.color, tool.color) > options.colorTolerance) {
     warnings.push({ key: 'colorMismatch' })
   }
   const remaining = tool.remainingGrams
-  if (slot.grams && remaining !== null && remaining !== undefined && remaining < slot.grams) {
+  if (slot.grams && remaining !== null && remaining !== undefined && remaining < slot.grams + options.extraGrams) {
     warnings.push({ key: 'notEnough', needed: slot.grams.toFixed(1), remaining: remaining.toFixed(1) })
   }
   return warnings
+}
+
+export type SupportedFilamentMapping = Extract<FilamentMappingDto, { supported: true }>
+
+export interface FilamentCheckRow {
+  slot: FilamentSlot
+  /** The spool of the same tool (check) or the selected tool head (remap) */
+  tool: LoadedFilament | undefined
+  warnings: FilamentCheckWarning[]
+}
+
+/** The tool head suggested by the server for every filament of the file (U1) */
+export function suggestedHeads(mapping: SupportedFilamentMapping): Record<number, number | null> {
+  return Object.fromEntries(mapping.suggested.map((entry) => [entry.tool, entry.head]))
+}
+
+/**
+ * The warnings of every filament of the file: against the spool of the same tool (check) or against the chosen
+ * tool head (remap).
+ */
+export function filamentCheckRows(
+  mapping: SupportedFilamentMapping,
+  selectedHeads: Record<number, number | null | undefined>,
+  options: FilamentCheckOptions = defaultFilamentSettings
+): FilamentCheckRow[] {
+  if (mapping.mode === 'check') {
+    return mapping.required.map((slot) => {
+      const tool = mapping.loaded.find((t) => t.head === slot.tool)
+      return { slot, tool, warnings: checkFilament(slot, tool, options) }
+    })
+  }
+
+  return mapping.required.map((slot) => {
+    const headIndex = selectedHeads[slot.tool]
+    const head = mapping.loaded.find((h) => h.head === headIndex)
+    const warnings: FilamentCheckWarning[] = []
+    if (headIndex === null || headIndex === undefined) {
+      warnings.push({ key: 'noFilament' })
+    } else if (head) {
+      if (options.checkMaterial && slot.type && head.type && !sameMaterial(slot.type, head.type)) {
+        warnings.push({ key: 'typeMismatch', expected: slot.type, loaded: head.type })
+      }
+      if (colorDistance(slot.color, head.color) > options.colorTolerance) {
+        warnings.push({ key: 'colorMismatch' })
+      }
+    }
+    const sharedWith = mapping.required.filter(
+      (other) =>
+        other.tool !== slot.tool &&
+        headIndex !== null &&
+        headIndex !== undefined &&
+        selectedHeads[other.tool] === headIndex
+    )
+    if (sharedWith.length) {
+      warnings.push({ key: 'sharedHead', list: sharedWith.map((o) => o.tool + 1).join(', ') })
+    }
+    return { slot, tool: head, warnings }
+  })
+}
+
+/** Whether every filament of the file has a tool head (always true when only checking) */
+export function allHeadsChosen(
+  mapping: SupportedFilamentMapping,
+  selectedHeads: Record<number, number | null | undefined>
+) {
+  return (
+    mapping.mode === 'check' ||
+    mapping.required.every((slot) => selectedHeads[slot.tool] !== null && selectedHeads[slot.tool] !== undefined)
+  )
+}
+
+/**
+ * Whether the filament dialog has to be shown before printing, following the filament settings. A tool head that
+ * could not be chosen automatically, or warnings that block printing, always show it.
+ */
+export function needsFilamentReview(rows: FilamentCheckRow[], headsChosen: boolean, settings: FilamentSettings) {
+  if (!headsChosen || settings.reviewMode === 'always') return true
+  const hasWarnings = rows.some((row) => row.warnings.length)
+  if (!hasWarnings) return false
+  return settings.reviewMode === 'warnings' || settings.blockOnWarnings
 }

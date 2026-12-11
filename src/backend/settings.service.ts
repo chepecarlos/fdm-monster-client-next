@@ -1,6 +1,7 @@
 import { ServerApi } from '@/backend/server.api'
 import { BaseService } from '@/backend/base.service'
 import {
+  FilamentSettings,
   FrontendSettings,
   SettingsDto,
   TimeoutSettings,
@@ -59,6 +60,10 @@ export class SettingsService extends BaseService {
     const path = `${ ServerApi.updateTimeoutSettingRoute }`
 
     return await this.put<SettingsDto>(path, subSettings)
+  }
+
+  static async updateFilamentSettings(filamentSettings: FilamentSettings) {
+    return await this.put<SettingsDto>(ServerApi.updateFilamentSettingsRoute, filamentSettings)
   }
 
   static async updateExperimentalMoonrakerSupport(enabled: boolean) {

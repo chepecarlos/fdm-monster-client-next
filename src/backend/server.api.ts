@@ -28,6 +28,7 @@ export class ServerApi {
   static readonly updateCredentialSettings = `${ServerApi.settingsRoute}/credential`
   static readonly updateFrontendSettingsRoute = `${ServerApi.settingsRoute}/frontend`
   static readonly updateTimeoutSettingRoute = `${ServerApi.settingsRoute}/timeout`
+  static readonly updateFilamentSettingsRoute = `${ServerApi.settingsRoute}/filament`
   static readonly serverSentryDiagnosticsSettingRoute = `${ServerApi.settingsRoute}/sentry-diagnostics`
   static readonly updateExperimentalMoonrakerSupportRoute = `${ServerApi.settingsRoute}/experimental-moonraker-support`
   static readonly updateExperimentalThumbnailSupportRoute = `${ServerApi.settingsRoute}/experimental-thumbnail-support`

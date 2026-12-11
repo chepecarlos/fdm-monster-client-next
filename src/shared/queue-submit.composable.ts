@@ -3,10 +3,19 @@ import { i18n } from '@/plugins/i18n'
 import { useDialog } from '@/shared/dialog.composable'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import type { FilamentMapDialogContext, FilamentMapDialogOutput } from '@/components/Generic/Dialogs/dialog.types'
+import { useSettingsStore } from '@/store/settings.store'
+import {
+  allHeadsChosen,
+  defaultStartFlags,
+  filamentCheckRows,
+  needsFilamentReview,
+  suggestedHeads
+} from '@/shared/filament-check.util'
 
 /**
  * Submits a queued job to a printer. For printers where the tool head of every filament can be chosen
- * (Snapmaker U1) the filament map dialog is shown first.
+ * (Snapmaker U1), or the loaded spools are known (OctoPrint + Spoolman), the filament dialog is shown first,
+ * as the filament settings say (always, only with warnings, or never).
  *
  * @returns false when the user cancelled the dialog
  * @throws when the printer cannot be asked for its filaments (nothing is submitted) or the submit fails
@@ -15,6 +24,7 @@ export function useQueueSubmit() {
   const filamentMapDialog = useDialog<DialogName.FilamentMapDialog, FilamentMapDialogContext, FilamentMapDialogOutput | undefined>(
     DialogName.FilamentMapDialog
   )
+  const settingsStore = useSettingsStore()
 
   // The server answers 400 for a 3MF project that has no sliced G-code
   function isNotSliced(error: any) {
@@ -51,6 +61,16 @@ export function useQueueSubmit() {
     }
 
     if (mapping?.supported) {
+      const settings = settingsStore.filamentSettings
+      const heads = suggestedHeads(mapping)
+      const rows = filamentCheckRows(mapping, heads, settings)
+      if (!needsFilamentReview(rows, allHeadsChosen(mapping, heads), settings)) {
+        // Nothing to review: print with the suggested tool heads (U1) or as it is (check)
+        const mapTable = mapping.mode === 'check' ? [] : rows.map((row) => [row.slot.tool, heads[row.slot.tool]] as [number, number])
+        await submit(jobId, printerId, mapTable.length ? { mapTable, ...defaultStartFlags } : undefined)
+        return true
+      }
+
       const output = await filamentMapDialog.handleAsync({ jobId, printerId, fileName, printerName, mapping })
       if (!output) return false
       await submit(jobId, printerId, output.filamentMap ?? undefined)

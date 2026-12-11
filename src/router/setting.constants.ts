@@ -9,6 +9,7 @@ export const settingPage = {
   diagnostics: "diagnostics",
   experimental: "experimental",
   slicer: "slicer",
+  filament: "filament",
   apiKeys: "apiKeys",
   debugSocket: "debugSocket",
   about: "about",
@@ -74,6 +75,12 @@ export const settingsPage = {
     icon: "print",
     path: "/settings/slicer",
     divider: false, },
+  [settingPage.filament]: {
+    title: "Filament",
+    icon: "palette",
+    path: "/settings/filament",
+    divider: false,
+  },
   [settingPage.apiKeys]: {
     title: "API Keys",
     icon: "vpn_key",

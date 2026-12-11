@@ -10,8 +10,13 @@ vi.mock('@/backend/print-queue.service', () => ({
 vi.mock('@/shared/dialog.composable', () => ({
   useDialog: () => ({ handleAsync })
 }))
+const settingsStore = { filamentSettings: {} as Record<string, unknown> }
+vi.mock('@/store/settings.store', () => ({
+  useSettingsStore: () => settingsStore
+}))
 
 const { useQueueSubmit } = await import('@/shared/queue-submit.composable')
+const { defaultFilamentSettings } = await import('@/shared/filament-check.util')
 
 const u1Mapping = {
   supported: true,
@@ -25,6 +30,7 @@ describe('useQueueSubmit', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     submitToPrinter.mockResolvedValue({})
+    settingsStore.filamentSettings = { ...defaultFilamentSettings }
   })
 
   it('submits directly to printers without filament mapping', async () => {
@@ -86,5 +92,58 @@ describe('useQueueSubmit', () => {
 
     await expect(useQueueSubmit().submitQueuedJob(5, 6, 'project.3mf')).rejects.toThrow(/without sliced G-code, nothing was sent/)
     expect(submitToPrinter).not.toHaveBeenCalled()
+  })
+
+  describe('with the filament dialog only for warnings', () => {
+    const loadedU1 = {
+      ...u1Mapping,
+      loaded: [{ head: 2, loaded: true, type: 'PLA', color: '#D72D2D', vendor: null }]
+    }
+
+    beforeEach(() => {
+      settingsStore.filamentSettings = { ...defaultFilamentSettings, reviewMode: 'warnings' }
+    })
+
+    it('prints a matching U1 job with the suggested tool heads', async () => {
+      getFilamentMapping.mockResolvedValue(loadedU1)
+
+      const submitted = await useQueueSubmit().submitQueuedJob(5, 6, 'aranna.gcode')
+
+      expect(submitted).toBe(true)
+      expect(handleAsync).not.toHaveBeenCalled()
+      expect(submitToPrinter).toHaveBeenCalledWith(5, 6, {
+        mapTable: [[2, 2]],
+        bedLevel: true,
+        flowCalibrate: true,
+        timelapse: false
+      })
+    })
+
+    it('shows the dialog when a filament does not match', async () => {
+      getFilamentMapping.mockResolvedValue({
+        ...loadedU1,
+        loaded: [{ head: 2, loaded: true, type: 'PETG', color: '#D72D2D', vendor: null }]
+      })
+      handleAsync.mockResolvedValue(undefined)
+
+      const submitted = await useQueueSubmit().submitQueuedJob(5, 6, 'aranna.gcode')
+
+      expect(submitted).toBe(false)
+      expect(handleAsync).toHaveBeenCalled()
+      expect(submitToPrinter).not.toHaveBeenCalled()
+    })
+
+    it('prints a matching OctoPrint job as it is', async () => {
+      getFilamentMapping.mockResolvedValue({
+        ...loadedU1,
+        mode: 'check',
+        loaded: [{ head: 2, loaded: true, type: 'PLA', color: '#D72D2D', vendor: null, remainingGrams: 500 }]
+      })
+
+      await useQueueSubmit().submitQueuedJob(5, 3, 'pokebola.gcode')
+
+      expect(handleAsync).not.toHaveBeenCalled()
+      expect(submitToPrinter).toHaveBeenCalledWith(5, 3, undefined)
+    })
   })
 })

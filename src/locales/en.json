@@ -1340,6 +1340,37 @@
     "colorMismatch": "Different color",
     "notEnough": "Needs {needed} g, only {remaining} g left",
     "allGood": "Every filament matches the selected spool.",
-    "remaining": "{grams} g left"
+    "remaining": "{grams} g left",
+    "blocked": "Printing is blocked while there are filament warnings (Settings → Filament)."
+  },
+  "filamentSettings": {
+    "reviewTitle": "Filament check before printing",
+    "reviewTooltip": "For printers where FDM Monster knows the loaded filaments: Snapmaker U1 and OctoPrint with the Spoolman plugin.",
+    "reviewAlways": "Always show the filament dialog",
+    "reviewWarnings": "Only when something does not match",
+    "reviewNever": "Never: print directly",
+    "reviewHint": "On the U1 the dialog is always shown when a filament has no tool head, and when warnings block printing.",
+    "colorTitle": "Color tolerance",
+    "colorTooltip": "How different the file color and the loaded filament color can be before warning.",
+    "strict": "Strict",
+    "flexible": "Flexible",
+    "colorExamples": "With this tolerance:",
+    "exampleBlack": "Black and dark grey",
+    "exampleWhite": "White and cream",
+    "exampleRed": "Red and dark red",
+    "exampleOrange": "Orange and yellow",
+    "exampleBlue": "Blue and light blue",
+    "sameColor": "same color",
+    "differentColor": "warns",
+    "resetDefault": "Back to the default ({value})",
+    "extraTitle": "Filament margin",
+    "extraTooltip": "Warn when a spool keeps less than the grams the file needs plus this margin (OctoPrint + Spoolman).",
+    "extraLabel": "Extra grams",
+    "rulesTitle": "Rules",
+    "checkMaterial": "Compare the material",
+    "checkMaterialHint": "Warn when the loaded material (PLA, PETG...) differs from the one the file was sliced for.",
+    "blockOnWarnings": "Do not allow printing with warnings",
+    "blockOnWarningsHint": "The Print button stays disabled until the filaments match.",
+    "saved": "Filament settings saved"
   }
 }

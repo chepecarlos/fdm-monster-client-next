@@ -1340,6 +1340,37 @@
     "colorMismatch": "Color distinto",
     "notEnough": "Necesita {needed} g, solo quedan {remaining} g",
     "allGood": "Todos los filamentos coinciden con el carrete seleccionado.",
-    "remaining": "Quedan {grams} g"
+    "remaining": "Quedan {grams} g",
+    "blocked": "No se puede imprimir mientras haya avisos de filamento (Ajustes → Filament)."
+  },
+  "filamentSettings": {
+    "reviewTitle": "Revisión de filamento antes de imprimir",
+    "reviewTooltip": "Para impresoras donde FDM Monster conoce los filamentos cargados: Snapmaker U1 y OctoPrint con el plugin de Spoolman.",
+    "reviewAlways": "Mostrar siempre el diálogo de filamentos",
+    "reviewWarnings": "Solo cuando algo no coincida",
+    "reviewNever": "Nunca: imprimir directo",
+    "reviewHint": "En la U1 el diálogo se muestra siempre que un filamento no tenga cabezal, y cuando los avisos bloquean la impresión.",
+    "colorTitle": "Tolerancia de color",
+    "colorTooltip": "Qué tan distintos pueden ser el color del archivo y el del filamento cargado antes de avisar.",
+    "strict": "Estricta",
+    "flexible": "Flexible",
+    "colorExamples": "Con esta tolerancia:",
+    "exampleBlack": "Negro y gris oscuro",
+    "exampleWhite": "Blanco y crema",
+    "exampleRed": "Rojo y rojo oscuro",
+    "exampleOrange": "Naranja y amarillo",
+    "exampleBlue": "Azul y celeste",
+    "sameColor": "mismo color",
+    "differentColor": "avisa",
+    "resetDefault": "Volver al valor por defecto ({value})",
+    "extraTitle": "Margen de filamento",
+    "extraTooltip": "Avisar si a un carrete le quedan menos gramos que los que pide el archivo más este margen (OctoPrint + Spoolman).",
+    "extraLabel": "Gramos extra",
+    "rulesTitle": "Reglas",
+    "checkMaterial": "Comparar el material",
+    "checkMaterialHint": "Avisar si el material cargado (PLA, PETG...) no es el mismo para el que se laminó el archivo.",
+    "blockOnWarnings": "No dejar imprimir con avisos",
+    "blockOnWarningsHint": "El botón Imprimir queda desactivado hasta que los filamentos coincidan.",
+    "saved": "Ajustes de filamento guardados"
   }
 }

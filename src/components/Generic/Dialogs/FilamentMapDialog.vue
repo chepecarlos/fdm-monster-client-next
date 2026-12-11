@@ -32,6 +32,17 @@
           {{ t('filamentMap.allGood') }}
         </v-alert>
 
+        <v-alert
+          v-else-if="blocked"
+          type="error"
+          variant="tonal"
+          density="compact"
+          class="mb-4"
+          data-testid="filament-check-blocked"
+        >
+          {{ t('filamentMap.blocked') }}
+        </v-alert>
+
         <div
           v-for="row in rows"
           :key="row.slot.tool"
@@ -137,21 +148,29 @@ import BaseDialog from '@/components/Generic/Dialogs/BaseDialog.vue'
 import { DialogName } from './dialog.constants'
 import { useDialog } from '@/shared/dialog.composable'
 import type { FilamentMapDialogContext, FilamentMapDialogOutput } from './dialog.types'
-import { checkFilament, type FilamentCheckWarning } from '@/shared/filament-check.util'
+import {
+  allHeadsChosen,
+  defaultStartFlags,
+  filamentCheckRows,
+  suggestedHeads,
+  type FilamentCheckWarning
+} from '@/shared/filament-check.util'
+import { useSettingsStore } from '@/store/settings.store'
 
 const { t } = useI18n()
 const dialogId = DialogName.FilamentMapDialog
 const dialog = useDialog<typeof dialogId, FilamentMapDialogContext, FilamentMapDialogOutput | undefined>(dialogId)
 
 const context = computed(() => (dialog.isDialogOpened() ? dialog.context() : undefined))
+const settingsStore = useSettingsStore()
 const selectedHeads = ref<Record<number, number | null>>({})
-const bedLevel = ref(true)
-const flowCalibrate = ref(true)
-const timelapse = ref(false)
+const bedLevel = ref(defaultStartFlags.bedLevel)
+const flowCalibrate = ref(defaultStartFlags.flowCalibrate)
+const timelapse = ref(defaultStartFlags.timelapse)
 
 watch(context, (ctx) => {
   if (!ctx) return
-  selectedHeads.value = Object.fromEntries(ctx.mapping.suggested.map((entry) => [entry.tool, entry.head]))
+  selectedHeads.value = suggestedHeads(ctx.mapping)
 }, { immediate: true })
 
 const headItems = computed(() =>
@@ -169,49 +188,39 @@ function checkWarningText(warning: FilamentCheckWarning) {
   switch (warning.key) {
     case 'noSpool':
       return t('filamentMap.noSpool')
+    case 'noFilament':
+      return t('filamentMap.noFilament')
     case 'typeMismatch':
       return t('filamentMap.typeMismatch', { expected: warning.expected, loaded: warning.loaded })
     case 'colorMismatch':
       return t('filamentMap.colorMismatch')
     case 'notEnough':
       return t('filamentMap.notEnough', { needed: warning.needed, remaining: warning.remaining })
+    case 'sharedHead':
+      return t('filamentMap.sharedHead', { list: warning.list })
   }
 }
 
 const rows = computed(() => {
   const mapping = context.value?.mapping
   if (!mapping) return []
-  if (mapping.mode === 'check') {
-    return mapping.required.map((slot) => {
-      const tool = mapping.loaded.find((t) => t.head === slot.tool)
-      return { slot, tool, warnings: checkFilament(slot, tool).map(checkWarningText) }
-    })
-  }
-  return mapping.required.map((slot) => {
-    const headIndex = selectedHeads.value[slot.tool]
-    const head = mapping.loaded.find((h) => h.head === headIndex)
-    const warnings: string[] = []
-    if (headIndex === null || headIndex === undefined) {
-      warnings.push(t('filamentMap.noFilament'))
-    } else if (head && slot.type && head.type && slot.type.toUpperCase() !== head.type.toUpperCase()) {
-      warnings.push(t('filamentMap.typeMismatch', { expected: slot.type, loaded: head.type }))
-    }
-    const sharedWith = mapping.required.filter(
-      (other) => other.tool !== slot.tool && headIndex !== null && selectedHeads.value[other.tool] === headIndex
-    )
-    if (sharedWith.length) {
-      warnings.push(t('filamentMap.sharedHead', { list: sharedWith.map((o) => o.tool + 1).join(', ') }))
-    }
-    return { slot, tool: undefined, warnings }
-  })
+  return filamentCheckRows(mapping, selectedHeads.value, settingsStore.filamentSettings).map((row) => ({
+    ...row,
+    warnings: row.warnings.map(checkWarningText)
+  }))
 })
 
 const allGood = computed(() => rows.value.length > 0 && rows.value.every((row) => !row.warnings.length))
 
-const canPrint = computed(() =>
-  isCheck.value ||
-  rows.value.every((row) => selectedHeads.value[row.slot.tool] !== null && selectedHeads.value[row.slot.tool] !== undefined)
+// Printing with warnings can be blocked in the filament settings
+const blocked = computed(
+  () => settingsStore.filamentSettings.blockOnWarnings && rows.value.some((row) => row.warnings.length)
 )
+
+const canPrint = computed(() => {
+  const mapping = context.value?.mapping
+  return !!mapping && allHeadsChosen(mapping, selectedHeads.value) && !blocked.value
+})
 
 function cancel() {
   dialog.closeDialog(undefined)

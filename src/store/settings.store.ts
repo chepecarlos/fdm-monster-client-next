@@ -1,11 +1,13 @@
 import { defineStore } from 'pinia'
 import {
+  FilamentSettings,
   FrontendSettings,
   SettingsDto,
   TimeoutSettings
 } from '@/models/settings/settings.model'
 import { SettingsService } from '@/backend'
 import { ServerSettingsDto } from '@/models/settings/server-settings.dto'
+import { defaultFilamentSettings } from '@/shared/filament-check.util'
 
 export interface FrontendDebugSettings {
   showPrinterStateUpdateSideNav: boolean
@@ -48,6 +50,11 @@ export const useSettingsStore = defineStore('Settings', {
       )
       this.settings = response
     },
+    async updateFilamentSettings(update: FilamentSettings): Promise<SettingsDto> {
+      const response = await SettingsService.updateFilamentSettings(update)
+      this.settings = response
+      return response
+    },
     async updateTimeoutSettings(update: TimeoutSettings): Promise<SettingsDto> {
       const response = await SettingsService.updateTimeoutSettings(update)
       this.settings = response
@@ -57,6 +64,9 @@ export const useSettingsStore = defineStore('Settings', {
   getters: {
     serverSettings(): ServerSettingsDto | undefined {
       return this.settings?.server
+    },
+    filamentSettings(): FilamentSettings {
+      return { ...defaultFilamentSettings, ...this.settings?.filament }
     },
     frontendSettings(): FrontendSettings | undefined {
       return this.settings?.frontend
