@@ -3,10 +3,11 @@
     <v-card v-if="context">
       <v-card-title class="d-flex align-center">
         <v-icon class="mr-2">palette</v-icon>
-        <span>{{ t('filamentMap.title') }}</span>
+        <span>{{ isCheck ? t('filamentMap.checkTitle') : t('filamentMap.title') }}</span>
       </v-card-title>
       <v-card-subtitle class="text-wrap">
         {{ context.fileName }}<span v-if="context.printerName"> → {{ context.printerName }}</span>
+        <div v-if="isCheck" class="text-caption">{{ t('filamentMap.checkSubtitle') }}</div>
       </v-card-subtitle>
 
       <v-card-text>
@@ -18,6 +19,17 @@
           class="mb-4"
         >
           {{ t('filamentMap.unknownFilaments') }}
+        </v-alert>
+
+        <v-alert
+          v-else-if="isCheck && allGood"
+          type="success"
+          variant="tonal"
+          density="compact"
+          class="mb-4"
+          data-testid="filament-check-ok"
+        >
+          {{ t('filamentMap.allGood') }}
         </v-alert>
 
         <div
@@ -38,7 +50,20 @@
 
           <v-icon>arrow_forward</v-icon>
 
+          <div v-if="isCheck" class="d-flex align-center ga-2 head-select" :data-testid="`filament-check-tool-${row.slot.tool}`">
+            <span class="filament-color-dot" :style="{ backgroundColor: row.tool?.color ?? 'transparent' }" />
+            <div>
+              <div class="text-body-2">
+                {{ t('filamentMap.tool', { n: row.slot.tool + 1 }) }}<span v-if="row.tool?.loaded"> · {{ [row.tool.name, row.tool.type].filter(Boolean).join(' ') || `#${ row.tool.spoolId }` }}</span>
+              </div>
+              <div v-if="row.tool?.loaded && row.tool.remainingGrams != null" class="text-caption text-medium-emphasis">
+                {{ t('filamentMap.remaining', { grams: row.tool.remainingGrams.toFixed(0) }) }}
+              </div>
+            </div>
+          </div>
+
           <v-select
+            v-else
             v-model="selectedHeads[row.slot.tool]"
             :items="headItems"
             item-title="title"
@@ -78,9 +103,9 @@
           </div>
         </div>
 
-        <v-divider class="my-3" />
+        <v-divider v-if="!isCheck" class="my-3" />
 
-        <div class="d-flex flex-wrap ga-4">
+        <div v-if="!isCheck" class="d-flex flex-wrap ga-4">
           <v-checkbox v-model="bedLevel" :label="t('filamentMap.bedLevel')" density="compact" hide-details />
           <v-checkbox v-model="flowCalibrate" :label="t('filamentMap.flowCalibrate')" density="compact" hide-details />
           <v-checkbox v-model="timelapse" :label="t('filamentMap.timelapse')" density="compact" hide-details />
@@ -112,6 +137,7 @@ import BaseDialog from '@/components/Generic/Dialogs/BaseDialog.vue'
 import { DialogName } from './dialog.constants'
 import { useDialog } from '@/shared/dialog.composable'
 import type { FilamentMapDialogContext, FilamentMapDialogOutput } from './dialog.types'
+import { checkFilament, type FilamentCheckWarning } from '@/shared/filament-check.util'
 
 const { t } = useI18n()
 const dialogId = DialogName.FilamentMapDialog
@@ -137,9 +163,30 @@ const headItems = computed(() =>
   }))
 )
 
+const isCheck = computed(() => context.value?.mapping.mode === 'check')
+
+function checkWarningText(warning: FilamentCheckWarning) {
+  switch (warning.key) {
+    case 'noSpool':
+      return t('filamentMap.noSpool')
+    case 'typeMismatch':
+      return t('filamentMap.typeMismatch', { expected: warning.expected, loaded: warning.loaded })
+    case 'colorMismatch':
+      return t('filamentMap.colorMismatch')
+    case 'notEnough':
+      return t('filamentMap.notEnough', { needed: warning.needed, remaining: warning.remaining })
+  }
+}
+
 const rows = computed(() => {
   const mapping = context.value?.mapping
   if (!mapping) return []
+  if (mapping.mode === 'check') {
+    return mapping.required.map((slot) => {
+      const tool = mapping.loaded.find((t) => t.head === slot.tool)
+      return { slot, tool, warnings: checkFilament(slot, tool).map(checkWarningText) }
+    })
+  }
   return mapping.required.map((slot) => {
     const headIndex = selectedHeads.value[slot.tool]
     const head = mapping.loaded.find((h) => h.head === headIndex)
@@ -155,11 +202,14 @@ const rows = computed(() => {
     if (sharedWith.length) {
       warnings.push(t('filamentMap.sharedHead', { list: sharedWith.map((o) => o.tool + 1).join(', ') }))
     }
-    return { slot, warnings }
+    return { slot, tool: undefined, warnings }
   })
 })
 
+const allGood = computed(() => rows.value.length > 0 && rows.value.every((row) => !row.warnings.length))
+
 const canPrint = computed(() =>
+  isCheck.value ||
   rows.value.every((row) => selectedHeads.value[row.slot.tool] !== null && selectedHeads.value[row.slot.tool] !== undefined)
 )
 
@@ -168,6 +218,11 @@ function cancel() {
 }
 
 function print() {
+  if (isCheck.value) {
+    // Only a check: the job is sent as it is
+    dialog.closeDialog({ filamentMap: null })
+    return
+  }
   const mapTable = rows.value.map((row) => [row.slot.tool, selectedHeads.value[row.slot.tool]] as [number, number])
   dialog.closeDialog({
     filamentMap: mapTable.length

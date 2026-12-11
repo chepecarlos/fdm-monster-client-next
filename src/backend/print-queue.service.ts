@@ -47,12 +47,18 @@ export interface LoadedFilament {
   type: string | null
   color: string | null
   vendor: string | null
+  /** Only for OctoPrint printers with the Spoolman plugin */
+  spoolId?: number | null
+  name?: string | null
+  remainingGrams?: number | null
 }
 
 export type FilamentMappingDto =
   | { supported: false }
   | {
       supported: true
+      /** "remap": choose the tool head of every filament (Snapmaker U1). "check": only compare (OctoPrint + Spoolman) */
+      mode?: 'remap' | 'check'
       machineType: string
       loaded: LoadedFilament[]
       required: FilamentSlot[]

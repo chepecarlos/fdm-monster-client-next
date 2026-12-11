@@ -1332,6 +1332,14 @@
     "print": "Print",
     "readFailed": "Could not read the loaded filaments from the printer, nothing was sent. Try again in a moment.",
     "printerBusy": "The printer is already printing. Wait until it finishes before sending another job.",
-    "notSliced": "This 3MF is a project without sliced G-code, nothing was sent. Slice it and export the plate G-code (.gcode or .gcode.3mf), then upload it again."
+    "notSliced": "This 3MF is a project without sliced G-code, nothing was sent. Slice it and export the plate G-code (.gcode or .gcode.3mf), then upload it again.",
+    "checkTitle": "Check the filaments",
+    "checkSubtitle": "Spools selected in OctoPrint (Spoolman). Nothing is changed in the file.",
+    "tool": "Tool {n}",
+    "noSpool": "No spool selected in this tool",
+    "colorMismatch": "Different color",
+    "notEnough": "Needs {needed} g, only {remaining} g left",
+    "allGood": "Every filament matches the selected spool.",
+    "remaining": "{grams} g left"
   }
 }

@@ -1332,6 +1332,14 @@
     "print": "Imprimir",
     "readFailed": "No se pudieron leer los filamentos cargados en la impresora; no se envió nada. Inténtalo de nuevo en un momento.",
     "printerBusy": "La impresora ya está imprimiendo. Espera a que termine antes de enviar otro trabajo.",
-    "notSliced": "Este 3MF es un proyecto sin G-code laminado; no se envió nada. Lamínalo y exporta el G-code de la placa (.gcode o .gcode.3mf) y vuelve a subirlo."
+    "notSliced": "Este 3MF es un proyecto sin G-code laminado; no se envió nada. Lamínalo y exporta el G-code de la placa (.gcode o .gcode.3mf) y vuelve a subirlo.",
+    "checkTitle": "Revisa los filamentos",
+    "checkSubtitle": "Carretes seleccionados en OctoPrint (Spoolman). No se cambia nada en el archivo.",
+    "tool": "Herramienta {n}",
+    "noSpool": "No hay carrete seleccionado en esta herramienta",
+    "colorMismatch": "Color distinto",
+    "notEnough": "Necesita {needed} g, solo quedan {remaining} g",
+    "allGood": "Todos los filamentos coinciden con el carrete seleccionado.",
+    "remaining": "Quedan {grams} g"
   }
 }
