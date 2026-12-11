@@ -851,8 +851,15 @@
       "markedUnknownTitle": "Job Marked as Unknown",
       "markedUnknown": "Successfully marked \"{name}\" as unknown.",
       "markUnknownFailedTitle": "Mark as Unknown Failed",
-      "markUnknownFailed": "Failed to mark job as unknown. Please try again."
-    }
+      "markUnknownFailed": "Failed to mark job as unknown. Please try again.",
+      "copyAddedTitle": "Copy added",
+      "copyAdded": "One more copy was added to the queue",
+      "copyFailedTitle": "Add copy failed",
+      "copyFailed": "Failed to add a copy to the queue"
+    },
+    "addCopy": "Add a copy",
+    "copiesPerPrinter": "Copies per printer",
+    "copiesRange": "Between 1 and {max}"
   },
   "jobStatus": {
     "QUEUED": "QUEUED",

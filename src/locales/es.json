@@ -851,8 +851,15 @@
       "markedUnknownTitle": "Trabajo marcado como desconocido",
       "markedUnknown": "\"{name}\" quedó marcado como desconocido.",
       "markUnknownFailedTitle": "No se pudo marcar como desconocido",
-      "markUnknownFailed": "No se pudo marcar el trabajo como desconocido. Inténtalo de nuevo."
-    }
+      "markUnknownFailed": "No se pudo marcar el trabajo como desconocido. Inténtalo de nuevo.",
+      "copyAddedTitle": "Copia añadida",
+      "copyAdded": "Se añadió una copia más a la cola",
+      "copyFailedTitle": "No se pudo añadir la copia",
+      "copyFailed": "No se pudo añadir una copia a la cola"
+    },
+    "addCopy": "Añadir una copia",
+    "copiesPerPrinter": "Copias por impresora",
+    "copiesRange": "Entre 1 y {max}"
   },
   "jobStatus": {
     "QUEUED": "EN COLA",

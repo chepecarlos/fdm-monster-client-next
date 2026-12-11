@@ -442,7 +442,7 @@
               >
                 <v-icon>library_add</v-icon>
                 <v-tooltip activator="parent" location="top">
-                  Add a copy
+                  {{ t('jobs.addCopy') }}
                 </v-tooltip>
               </v-btn>
               <v-btn
@@ -802,7 +802,7 @@
           <v-text-field
             v-model.number="copiesToQueue"
             type="number"
-            label="Copies per printer"
+            :label="t('jobs.copiesPerPrinter')"
             :min="1"
             :max="MAX_QUEUE_COPIES"
             prepend-inner-icon="library_add"
@@ -1061,7 +1061,7 @@ const addingToQueue = ref(false)
 const MAX_QUEUE_COPIES = 50
 const copiesToQueue = ref(1)
 const copiesRule = (v: number) =>
-  (Number.isInteger(v) && v >= 1 && v <= MAX_QUEUE_COPIES) || `Between 1 and ${ MAX_QUEUE_COPIES }`
+  (Number.isInteger(v) && v >= 1 && v <= MAX_QUEUE_COPIES) || t('jobs.copiesRange', { max: MAX_QUEUE_COPIES })
 const addingCopyJobId = ref<number | null>(null)
 const invalidateGlobalQueue = useInvalidateGlobalQueue()
 
@@ -1338,12 +1338,12 @@ const addCopy = async (printerId: number, jobId: number) => {
   addingCopyJobId.value = jobId
   try {
     await PrintQueueService.addCopies(printerId, jobId, 1)
-    info('Copy Added', 'One more copy was added to the queue')
+    info(t('jobs.msg.copyAddedTitle'), t('jobs.msg.copyAdded'))
     await loadQueue()
     await invalidateGlobalQueue()
   } catch (err: any) {
     console.error('Failed to add a copy:', err)
-    error('Add Copy Failed', err?.response?.data?.message || 'Failed to add a copy to the queue')
+    error(t('jobs.msg.copyFailedTitle'), err?.response?.data?.message || t('jobs.msg.copyFailed'))
   } finally {
     addingCopyJobId.value = null
   }
