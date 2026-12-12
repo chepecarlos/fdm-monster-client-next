@@ -41,3 +41,33 @@ export function formatPositions(positions: number[]): string {
   const consecutive = positions.every((p, i) => i === 0 || p === positions[i - 1] + 1)
   return consecutive ? `${positions[0]}-${positions[positions.length - 1]}` : positions.join(', ')
 }
+
+export interface QueueSort {
+  key: string
+  order?: 'asc' | 'desc' | boolean
+}
+
+type SortableRow = QueueRow & { printerName?: string; createdAt?: string | Date }
+
+const byText = (a?: string, b?: string) => (a ?? '').localeCompare(b ?? '', undefined, { numeric: true, sensitivity: 'base' })
+
+/**
+ * Sorts the queue rows by the clicked column: position (next jobs of every printer first), printer or file name,
+ * or queued time. Ties keep the printer and its queue order. No sort keeps the order of the server.
+ */
+export function sortQueueGroups<T extends SortableRow>(rows: T[], sortBy: QueueSort[]): T[] {
+  const sort = sortBy[0]
+  if (!sort) return rows
+
+  const direction = sort.order === 'desc' ? -1 : 1
+  const queueOrder = (a: T, b: T) => byText(a.printerName, b.printerName) || a.queuePosition - b.queuePosition
+  const compare: Record<string, (a: T, b: T) => number> = {
+    queuePosition: (a, b) => a.queuePosition - b.queuePosition,
+    printerName: (a, b) => byText(a.printerName, b.printerName),
+    fileName: (a, b) => byText(a.fileName, b.fileName),
+    createdAt: (a, b) => new Date(a.createdAt ?? 0).getTime() - new Date(b.createdAt ?? 0).getTime()
+  }
+  const byColumn = compare[sort.key]
+  if (!byColumn) return rows
+  return [...rows].sort((a, b) => direction * byColumn(a, b) || queueOrder(a, b))
+}

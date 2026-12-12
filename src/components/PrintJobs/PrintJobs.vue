@@ -231,7 +231,9 @@
           v-model:items-per-page="currentItemsPerPage"
           v-model:page="currentPageNumber"
           :headers="computedHeaders"
-          :items="activeTab === 'jobs' ? filteredPrintJobs : queueGroups"
+          :items="activeTab === 'jobs' ? filteredPrintJobs : sortedQueueGroups"
+          :sort-by="activeTab === 'queue' ? queueSortBy : []"
+          @update:sort-by="(value: any) => { if (activeTab === 'queue') queueSortBy = value }"
           :items-length="activeTab === 'jobs' ? totalJobs : queueCount"
           :loading="activeTab === 'jobs' ? loading : loadingQueue"
           :search="activeTab === 'jobs' ? searchText : ''"
@@ -981,7 +983,7 @@
 import { useI18n } from 'vue-i18n'
 import { onMounted, ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { formatPositions, groupQueueItems } from '@/utils/queue-groups.util'
+import { formatPositions, groupQueueItems, sortQueueGroups, type QueueSort } from '@/utils/queue-groups.util'
 import { PrintJobService, type PrintJobDto, type PrintJobSearchPagedParams } from '@/backend/print-job.service'
 import { PrintQueueService } from '@/backend/print-queue.service'
 import { useInvalidateGlobalQueue } from '@/queries/global-queue.query'
@@ -1229,11 +1231,11 @@ const computedHeaders = computed(() => {
   if (activeTab.value === 'queue') {
     return [
       { title: '', key: 'thumbnail', sortable: false, width: '80px' },
-      { title: t('jobs.headers.position'), key: 'queuePosition', sortable: false },
-      { title: t('printerControl.printer'), key: 'printerName', sortable: false },
-      { title: t('files.headers.fileName'), key: 'fileName', sortable: false },
+      { title: t('jobs.headers.position'), key: 'queuePosition', sortable: true },
+      { title: t('printerControl.printer'), key: 'printerName', sortable: true },
+      { title: t('files.headers.fileName'), key: 'fileName', sortable: true },
       { title: t('maintenanceLogs.status'), key: 'status', sortable: false },
-      { title: t('jobs.headers.queuedAt'), key: 'createdAt', sortable: false },
+      { title: t('jobs.headers.queuedAt'), key: 'createdAt', sortable: true },
       { title: t('files.headers.filament'), key: 'filament', sortable: false },
       { title: t('printers.headers.actions'), key: 'actions', sortable: false, align: 'center' as const }
     ]
@@ -1508,6 +1510,18 @@ const availablePrinters = computed(() => {
 
 // The copies of the same file queued on the same printer in one row
 const queueGroups = computed(() => groupQueueItems(queueItems.value))
+
+// Sorting by the clicked column (position, printer, file name, queued time), kept in the address
+const queueSortBy = ref<QueueSort[]>(
+  typeof route.query.sort === 'string' && route.query.sort
+    ? [{ key: route.query.sort.replace(/^-/, ''), order: route.query.sort.startsWith('-') ? 'desc' : 'asc' }]
+    : []
+)
+const sortedQueueGroups = computed(() => sortQueueGroups(queueGroups.value, queueSortBy.value))
+watch(queueSortBy, (sortBy) => {
+  const sort = sortBy[0] ? `${ sortBy[0].order === 'desc' ? '-' : '' }${ sortBy[0].key }` : undefined
+  if (route.query.sort !== sort) router.replace({ query: { ...route.query, sort } })
+})
 
 // A queued job is sent to the printer of its queue; the others only when asked for
 const showAllPrintersForSubmit = ref(false)
