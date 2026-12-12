@@ -155,11 +155,13 @@
     "loadFailed": "Failed to load files",
     "upload": {
       "title": "Upload Files",
-      "hint": "Drag and drop files here or click to browse",
+      "hint": "You can also drag files anywhere on this page",
       "select": "Select Files",
       "failedShort": "Failed",
       "uploaded": "Uploaded {name}",
-      "failed": "Failed to upload {name}"
+      "failed": "Failed to upload {name}",
+      "button": "Upload",
+      "dropHere": "Drop the files to upload them to \"{folder}\""
     },
     "headers": {
       "fileName": "File Name",
@@ -171,7 +173,9 @@
       "printTime": "Print Time",
       "filament": "Filament",
       "created": "Created",
-      "actions": "Actions"
+      "actions": "Actions",
+      "file": "File",
+      "print": "Print"
     },
     "filamentColor": "Filament color {color}",
     "actions": {
@@ -179,7 +183,8 @@
       "analyze": "Trigger analysis",
       "viewDetails": "View details",
       "delete": "Delete file",
-      "download": "Download file"
+      "download": "Download file",
+      "queueShort": "Queue"
     },
     "confirmDelete": "Delete file \"{name}\"? This cannot be undone.",
     "deleted": "File deleted successfully",
@@ -205,7 +210,8 @@
       "deleteFailed": "Failed to delete folder",
       "invalidEmpty": "Folder name cannot be empty",
       "invalidDots": "Folder name cannot contain \"..\"",
-      "invalidChars": "Use letters, numbers, spaces and - _ . ( )"
+      "invalidChars": "Use letters, numbers, spaces and - _ . ( )",
+      "newShort": "Folder"
     },
     "bulk": {
       "deleteSelected": "Delete selected ({n})",
@@ -220,7 +226,8 @@
       "confirmFolder": "Delete all {n} file(s) in folder \"{folder}\"? This cannot be undone.",
       "confirmAll": "Delete ALL {n} file(s) in storage? This cannot be undone.",
       "deleted": "Deleted {n} file | Deleted {n} files",
-      "deletedWithFailures": "Deleted {n} file(s), {failed} failed"
+      "deletedWithFailures": "Deleted {n} file(s), {failed} failed",
+      "selected": "{n} selected | {n} selected"
     },
     "move": {
       "title": "Move {n} file | Move {n} files",
@@ -277,8 +284,25 @@
       "plates_single": "One",
       "plates_multiple": "Several",
       "clear": "Clear filters",
-      "matching": "{n} file(s)"
-    }
+      "matching": "{n} file(s)",
+      "title": "Filters",
+      "noValues": "No file has this value yet.",
+      "show": "Show {n} file(s)"
+    },
+    "sort": {
+      "label": "Sort by",
+      "created": "Newest",
+      "name": "Name",
+      "time": "Print time",
+      "grams": "Filament grams",
+      "model": "Printer model",
+      "plates": "Plates"
+    },
+    "moreActions": "More actions",
+    "noMatches": "No file matches the search and filters",
+    "platesCount": "{n} plate | {n} plates",
+    "sliceFirst": "Slice it before printing",
+    "notAnalyzed": "Not analyzed"
   },
   "printerState": {
     "disabled": "Disabled",

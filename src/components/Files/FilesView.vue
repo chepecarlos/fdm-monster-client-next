@@ -1,147 +1,221 @@
 <template>
-  <v-container fluid>
-    <!-- Drag and Drop Upload Area -->
-    <v-card
-      class="mb-6 upload-drop-zone"
-      elevation="2"
-      :class="{ 'drag-over': isDragging }"
-      @dragenter.prevent="handleDragEnter"
-      @dragover.prevent="handleDragOver"
-      @dragleave.prevent="handleDragLeave"
-      @drop.prevent="handleDrop"
-    >
-      <v-card-text class="text-center pa-6">
-        <v-icon
-          size="64"
-          color="primary"
-          class="mb-4"
-          >cloud_upload</v-icon
-        >
-        <h3 class="text-h6 mb-2">{{ t('files.upload.title') }}</h3>
-        <p class="text-body-2 text-medium-emphasis mb-4">
-          {{ t('files.upload.hint') }}
-        </p>
-        <input
-          ref="fileInput"
-          type="file"
-          multiple
-          accept=".gcode,.3mf,.bgcode"
-          style="display: none"
-          @change="handleFileSelect"
-        />
-        <v-btn
-          color="primary"
-          variant="elevated"
-          @click="fileInput?.click()"
-          :loading="uploading"
-        >
-          <v-icon start>folder_open</v-icon>
-          {{ t('files.upload.select') }}
-        </v-btn>
-        <div
-          v-if="uploadProgress.length > 0"
-          class="mt-4"
-        >
-          <v-progress-linear
-            v-for="(progress, index) in uploadProgress"
-            :key="index"
-            :model-value="progress.percent"
-            :color="progress.error ? 'error' : 'primary'"
-            height="25"
-            class="mb-2"
-          >
-            <template #default>
-              <div class="text-caption">
-                {{ progress.fileName }} -
-                {{ progress.error || `${progress.percent}%` }}
-              </div>
-            </template>
-          </v-progress-linear>
-        </div>
-      </v-card-text>
-    </v-card>
+  <v-container
+    fluid
+    class="files-page"
+    @dragenter="handleDragEnter"
+    @dragover="handleDragOver"
+    @dragleave="handleDragLeave"
+    @drop="handleDrop"
+  >
+    <input
+      ref="fileInput"
+      type="file"
+      multiple
+      accept=".gcode,.3mf,.bgcode"
+      style="display: none"
+      @change="handleFileSelect"
+    />
 
-    <!-- Files Grid -->
+    <!-- Dropping files anywhere on the page uploads them to the open folder -->
+    <div v-if="isDragging" class="drop-overlay" data-testid="files-drop-overlay">
+      <div class="drop-overlay-box">
+        <v-icon size="48" color="primary">cloud_upload</v-icon>
+        <div class="text-h6">
+          {{ t('files.upload.dropHere', { folder: currentFolder || t('files.folders.allFiles') }) }}
+        </div>
+      </div>
+    </div>
+
     <v-card elevation="2">
-      <v-card-title class="d-flex align-center pb-0">
-        <v-icon
-          class="mr-3"
-          color="primary"
-          >inventory_2</v-icon
-        >
-        <span class="text-h6">{{ t('files.title') }}</span>
-        <v-spacer />
-        <v-chip
-          v-if="totalCount > 0"
-          variant="tonal"
-          size="small"
-          class="mr-3"
-        >
-          {{ t('files.count', totalCount) }}
-        </v-chip>
+      <!-- Toolbar: title, search, filters, upload, refresh, more -->
+      <div class="files-toolbar">
+        <div class="d-flex align-baseline ga-2 mr-auto">
+          <span class="text-h6">{{ t('files.title') }}</span>
+          <span v-if="totalCount > 0" class="text-body-2 text-medium-emphasis">{{ t('files.count', totalCount) }}</span>
+        </div>
         <v-text-field
           v-model="searchQuery"
           prepend-inner-icon="search"
-          :label="t('files.search')"
+          :placeholder="t('files.search')"
           variant="outlined"
           density="compact"
           hide-details
           clearable
-          class="mr-4"
-          style="max-width: 300px"
+          class="files-search"
         />
-        <v-btn
-          color="primary"
-          @click="loadFiles"
-          :loading="loading"
-          variant="elevated"
-        >
-          <v-icon left>refresh</v-icon>
-          {{ t('files.refresh') }}
+        <v-menu v-model="filtersOpen" :close-on-content-click="false" location="bottom end">
+          <template #activator="{ props }">
+            <v-btn v-bind="props" variant="outlined" data-testid="file-filters-button">
+              <v-icon start>filter_list</v-icon>
+              {{ t('files.filters.title') }}
+              <v-badge
+                v-if="activeFilterCount"
+                :content="activeFilterCount"
+                color="primary"
+                inline
+                class="ml-1"
+              />
+            </v-btn>
+          </template>
+          <v-card class="pa-4 files-filter-panel" data-testid="file-filters">
+            <div v-for="key in FILE_FILTER_KEYS" :key="key" class="mb-4">
+              <div class="text-overline text-medium-emphasis">{{ t(`files.filters.${ key }`) }}</div>
+              <v-chip-group
+                v-model="filters[key]"
+                multiple
+                column
+                selected-class="text-primary"
+                :data-testid="`file-filter-${ key }`"
+              >
+                <v-chip
+                  v-for="option in filterItems[key]"
+                  :key="option.value"
+                  :value="option.value"
+                  variant="outlined"
+                  filter
+                  size="small"
+                >
+                  {{ option.title }}
+                </v-chip>
+              </v-chip-group>
+              <div v-if="!filterItems[key].length" class="text-caption text-medium-emphasis">
+                {{ t('files.filters.noValues') }}
+              </div>
+            </div>
+            <v-divider class="mb-3" />
+            <div class="d-flex align-center">
+              <v-btn variant="text" size="small" :disabled="!activeFilterCount" @click="clearFilters">
+                {{ t('files.filters.clear') }}
+              </v-btn>
+              <v-spacer />
+              <v-btn color="primary" size="small" @click="filtersOpen = false">
+                {{ t('files.filters.show', { n: filteredFiles.length }) }}
+              </v-btn>
+            </div>
+          </v-card>
+        </v-menu>
+        <v-btn color="primary" :loading="uploading" data-testid="files-upload" @click="fileInput?.click()">
+          <v-icon start>upload</v-icon>
+          {{ t('files.upload.button') }}
+          <v-tooltip activator="parent" location="bottom">{{ t('files.upload.hint') }}</v-tooltip>
         </v-btn>
-      </v-card-title>
+        <v-btn icon="refresh" variant="text" :loading="loading" :aria-label="t('files.refresh')" @click="loadFiles">
+          <v-icon>refresh</v-icon>
+          <v-tooltip activator="parent" location="bottom">{{ t('files.refresh') }}</v-tooltip>
+        </v-btn>
+        <v-menu location="bottom end">
+          <template #activator="{ props }">
+            <v-btn v-bind="props" icon variant="text" :aria-label="t('files.moreActions')" data-testid="files-more">
+              <v-icon>more_vert</v-icon>
+            </v-btn>
+          </template>
+          <v-list density="compact">
+            <v-list-item prepend-icon="create_new_folder" :title="t('files.folders.new')" @click="createFolder" />
+            <template v-if="currentFolder">
+              <v-list-item
+                prepend-icon="drive_file_rename_outline"
+                :title="t('files.folders.rename')"
+                data-testid="folder-rename"
+                @click="renameCurrentFolder"
+              />
+              <v-list-item
+                prepend-icon="folder_delete"
+                :title="t('files.folders.delete')"
+                base-color="error"
+                data-testid="folder-delete"
+                @click="deleteCurrentFolder"
+              />
+            </template>
+            <v-divider class="my-1" />
+            <v-list-item
+              prepend-icon="delete_forever"
+              base-color="error"
+              :disabled="!filteredFiles.length || bulkDeleting"
+              :title="t(searchQuery || hasFileFilters(filters) ? 'files.bulk.deleteAllMatching' : currentFolder ? 'files.bulk.deleteAllInFolder' : 'files.bulk.deleteAll', { n: filteredFiles.length })"
+              data-testid="bulk-delete-all"
+              @click="deleteAllShownFiles"
+            />
+          </v-list>
+        </v-menu>
+      </div>
 
-      <!-- Filters -->
-      <v-card-text class="pt-4 pb-0" data-testid="file-filters">
-        <div class="d-flex align-center flex-wrap ga-3">
-          <v-icon size="small" class="text-medium-emphasis">filter_list</v-icon>
-          <v-select
-            v-for="key in FILE_FILTER_KEYS"
-            :key="key"
-            v-model="filters[key]"
-            :items="filterItems[key]"
-            :label="t(`files.filters.${ key }`)"
-            :data-testid="`file-filter-${ key }`"
-            :disabled="!filterItems[key].length"
-            multiple
-            chips
-            closable-chips
-            clearable
-            density="compact"
-            variant="outlined"
-            hide-details
-            class="file-filter"
-          />
-          <v-btn
-            v-if="hasFileFilters(filters)"
+      <!-- Upload progress, only while uploading -->
+      <div v-if="uploadProgress.length > 0" class="px-4 pb-3 d-flex flex-column ga-1">
+        <v-progress-linear
+          v-for="(progress, index) in uploadProgress"
+          :key="index"
+          :model-value="progress.percent"
+          :color="progress.error ? 'error' : 'primary'"
+          height="18"
+          rounded
+        >
+          <template #default>
+            <div class="text-caption">
+              {{ progress.fileName }} - {{ progress.error || `${progress.percent}%` }}
+            </div>
+          </template>
+        </v-progress-linear>
+      </div>
+
+      <!-- Active filters, only when there are some -->
+      <div v-if="activeFilterCount" class="px-4 pb-3 d-flex align-center flex-wrap ga-2" data-testid="file-filters-active">
+        <template v-for="key in FILE_FILTER_KEYS" :key="key">
+          <v-chip
+            v-for="value in filters[key]"
+            :key="`${ key }-${ value }`"
             size="small"
-            variant="text"
-            prepend-icon="filter_list_off"
-            data-testid="file-filters-clear"
-            @click="clearFilters"
+            color="primary"
+            variant="tonal"
+            closable
+            @click:close="removeFilter(key, value)"
           >
-            {{ t('files.filters.clear') }}
-          </v-btn>
-          <span v-if="hasFileFilters(filters)" class="text-caption text-medium-emphasis">
-            {{ t('files.filters.matching', { n: filteredFiles.length }) }}
-          </span>
-        </div>
-      </v-card-text>
+            <span class="text-medium-emphasis mr-1">{{ t(`files.filters.${ key }`) }}:</span>
+            {{ key === 'plates' ? t(`files.filters.plates_${ value }`) : value }}
+          </v-chip>
+        </template>
+        <v-btn variant="text" size="small" data-testid="file-filters-clear" @click="clearFilters">
+          {{ t('files.filters.clear') }}
+        </v-btn>
+      </div>
 
-      <!-- Folders -->
-      <v-card-text class="pt-4 pb-0" data-testid="folder-bar">
+      <v-divider />
+
+      <!-- Selection bar replaces the folder line while files are selected -->
+      <div v-if="selectedIds.length > 0" class="files-bar files-bulk-bar" data-testid="files-bulk-bar">
+        <span class="font-weight-medium text-primary">{{ t('files.bulk.selected', selectedIds.length) }}</span>
+        <v-btn
+          size="small"
+          variant="tonal"
+          color="primary"
+          :disabled="bulkDeleting"
+          data-testid="bulk-move-selected"
+          @click="openMoveDialog"
+        >
+          <v-icon start>drive_file_move</v-icon>
+          {{ t('files.move.move') }}
+        </v-btn>
+        <v-btn
+          size="small"
+          variant="tonal"
+          color="error"
+          :disabled="bulkDeleting"
+          :loading="bulkDeleting && bulkMode === 'selected'"
+          data-testid="bulk-delete-selected"
+          @click="deleteSelectedFiles"
+        >
+          <v-icon start>delete_sweep</v-icon>
+          {{ t('files.actions.delete') }}
+        </v-btn>
+        <v-spacer />
+        <v-btn variant="text" size="small" :disabled="bulkDeleting" @click="selectedIds = []">
+          {{ t('files.bulk.clearSelection') }}
+        </v-btn>
+      </div>
+
+      <!-- Folder path, sub-folders and sort on one line -->
+      <div v-else class="files-bar" data-testid="folder-bar">
         <div class="d-flex align-center flex-wrap ga-1">
-          <v-icon size="small" class="mr-1">folder_open</v-icon>
+          <v-icon size="small" class="mr-1 text-medium-emphasis">folder_open</v-icon>
           <template v-for="(crumb, idx) in breadcrumbs" :key="crumb.path">
             <span v-if="idx > 0" class="text-medium-emphasis">/</span>
             <!-- The current folder is plain text, so its name can be selected and copied -->
@@ -152,417 +226,217 @@
             >
               {{ crumb.name }}
             </span>
-            <v-btn
-              v-else
-              size="small"
-              variant="text"
-              class="px-1 text-none"
-              @click="openFolder(crumb.path)"
-            >
+            <v-btn v-else size="small" variant="text" color="primary" class="px-1 text-none" @click="openFolder(crumb.path)">
               {{ crumb.name }}
             </v-btn>
           </template>
-          <v-spacer />
-          <div class="d-flex flex-wrap ga-3">
-            <v-btn size="small" variant="tonal" data-testid="folder-create" @click="createFolder">
-              <v-icon start>create_new_folder</v-icon>
-              {{ t('files.folders.new') }}
-            </v-btn>
-            <template v-if="currentFolder">
-              <v-btn size="small" variant="tonal" data-testid="folder-rename" @click="renameCurrentFolder">
-                <v-icon start>drive_file_rename_outline</v-icon>
-                {{ t('files.folders.rename') }}
-              </v-btn>
-              <v-btn size="small" variant="tonal" color="error" data-testid="folder-delete" @click="deleteCurrentFolder">
-                <v-icon start>folder_delete</v-icon>
-                {{ t('files.folders.delete') }}
-              </v-btn>
-            </template>
-          </div>
         </div>
-        <div v-if="subFolders.length > 0" class="d-flex flex-wrap ga-2 mt-2">
-          <v-chip
-            v-for="folder in subFolders"
-            :key="folder.path"
-            prepend-icon="folder"
-            variant="outlined"
-            @click="openFolder(folder.path)"
-          >
-            {{ folder.name }}
-            <span class="ml-1 text-medium-emphasis">({{ folder.fileCount }})</span>
-          </v-chip>
-        </div>
-      </v-card-text>
-
-      <!-- Bulk actions -->
-      <v-card-text
-        v-if="filteredFiles.length > 0"
-        class="d-flex align-center flex-wrap ga-2 pb-0"
-      >
         <v-btn
-          color="error"
-          variant="tonal"
+          v-for="folder in subFolders"
+          :key="folder.path"
           size="small"
-          :disabled="selectedIds.length === 0 || bulkDeleting"
-          :loading="bulkDeleting && bulkMode === 'selected'"
-          data-testid="bulk-delete-selected"
-          @click="deleteSelectedFiles"
-        >
-          <v-icon start>delete_sweep</v-icon>
-          {{ t('files.bulk.deleteSelected', { n: selectedIds.length }) }}
-        </v-btn>
-        <v-btn
-          color="primary"
-          variant="tonal"
-          size="small"
-          :disabled="selectedIds.length === 0 || bulkDeleting"
-          data-testid="bulk-move-selected"
-          @click="openMoveDialog"
-        >
-          <v-icon start>drive_file_move</v-icon>
-          {{ t('files.bulk.moveSelected', { n: selectedIds.length }) }}
-        </v-btn>
-        <v-btn
-          color="error"
           variant="outlined"
-          size="small"
-          :disabled="bulkDeleting"
-          :loading="bulkDeleting && bulkMode === 'all'"
-          data-testid="bulk-delete-all"
-          @click="deleteAllShownFiles"
+          class="text-none"
+          @click="openFolder(folder.path)"
         >
-          <v-icon start>delete_forever</v-icon>
-          {{ t(searchQuery || hasFileFilters(filters) ? 'files.bulk.deleteAllMatching' : currentFolder ? 'files.bulk.deleteAllInFolder' : 'files.bulk.deleteAll', { n: filteredFiles.length }) }}
+          <v-icon start color="primary">folder</v-icon>
+          {{ folder.name }}
+          <span class="ml-1 text-medium-emphasis">{{ folder.fileCount }}</span>
         </v-btn>
-        <v-btn
-          v-if="selectedIds.length > 0"
-          variant="text"
-          size="small"
-          :disabled="bulkDeleting"
-          @click="selectedIds = []"
-        >
-          {{ t('files.bulk.clearSelection') }}
+        <v-btn size="small" variant="tonal" data-testid="folder-create" @click="createFolder">
+          <v-icon start>create_new_folder</v-icon>
+          {{ t('files.folders.newShort') }}
         </v-btn>
-        <v-progress-linear
-          v-if="bulkDeleting"
-          :model-value="bulkProgress.total ? (bulkProgress.done / bulkProgress.total) * 100 : 0"
-          color="error"
-          height="20"
-          class="mt-2"
-        >
-          <template #default>
-            <div class="text-caption">
-              {{ t('files.bulk.progress', { done: bulkProgress.done, total: bulkProgress.total }) }}
+        <v-spacer />
+        <v-select
+          v-model="sortChoice"
+          :items="sortChoices"
+          :label="t('files.sort.label')"
+          density="compact"
+          variant="outlined"
+          hide-details
+          class="files-sort"
+          data-testid="files-sort"
+        />
+      </div>
+
+      <v-progress-linear
+        v-if="bulkDeleting"
+        :model-value="bulkProgress.total ? (bulkProgress.done / bulkProgress.total) * 100 : 0"
+        color="error"
+        height="20"
+      >
+        <template #default>
+          <div class="text-caption">
+            {{ t('files.bulk.progress', { done: bulkProgress.done, total: bulkProgress.total }) }}
+          </div>
+        </template>
+      </v-progress-linear>
+
+      <v-divider />
+
+      <v-data-table
+        v-model="selectedIds"
+        :headers="headers"
+        :items="sortedFiles"
+        :loading="loading"
+        item-value="fileStorageId"
+        show-select
+        class="files-table"
+        :loading-text="t('files.loading')"
+        :no-data-text="searchQuery || activeFilterCount ? t('files.noMatches') : t('files.noData')"
+        :items-per-page="25"
+      >
+        <template #item.thumbnail="{ item }">
+          <FileThumbnailCell :file-storage-id="item.fileStorageId" :thumbnails="item.thumbnails || []"/>
+        </template>
+
+        <!-- File: name, then slicer, printer model, size, date and folder -->
+        <template #item.fileName="{ item }">
+          <div class="py-2">
+            <div class="text-body-2 font-weight-medium file-name">
+              {{ item.metadata?._originalFileName || item.fileName }}
             </div>
-          </template>
-        </v-progress-linear>
-      </v-card-text>
-
-      <v-card-text>
-        <v-data-table
-          v-model="selectedIds"
-          :headers="headers"
-          :items="filteredFiles"
-          :loading="loading"
-          item-value="fileStorageId"
-          show-select
-          class="files-table"
-          :loading-text="t('files.loading')"
-          :no-data-text="t('files.noData')"
-          :items-per-page="25"
-        >
-          <template #item.thumbnail="{ item }">
-            <FileThumbnailCell :file-storage-id="item.fileStorageId" :thumbnails="item.thumbnails || []"/>
-          </template>
-
-          <!-- File Name Column -->
-          <template #item.fileName="{ item }">
-            <div>
-              <div class="text-body-2 font-weight-medium">
-                {{ item.metadata?._originalFileName || item.fileName }}
-              </div>
-              <div class="text-caption text-medium-emphasis">
-                {{ item.fileFormat.toUpperCase() }} •
-                {{ formatFileSize(item.fileSize) }}
-                <v-chip
-                  v-if="item.fileFormat === '3mf' && item.metadata?.hasGcode === false"
-                  class="ml-1"
-                  color="warning"
-                  size="x-small"
-                  variant="tonal"
-                >
-                  {{ t('files.notSliced') }}
-                  <v-tooltip activator="parent" location="top">{{ t('files.notSlicedHint') }}</v-tooltip>
-                </v-chip>
-                <template v-if="folderOf(item) !== currentFolder">
-                  •
-                  <v-icon size="x-small">folder</v-icon>
-                  {{ folderOf(item) || t('files.folders.allFiles') }}
-                </template>
-              </div>
-            </div>
-          </template>
-
-          <!-- Slicer Column: where the file comes from -->
-          <template #item.printerType="{ item }">
-            <v-chip
-              v-if="getSlicerInfo(item.metadata)"
-              size="small"
-              variant="tonal"
-              :color="getSlicerInfo(item.metadata)!.color"
-              data-testid="file-slicer"
-            >
-              {{ getSlicerInfo(item.metadata)!.name }}
-              <v-tooltip activator="parent" location="top">
-                {{ [getSlicerInfo(item.metadata)!.name, getSlicerInfo(item.metadata)!.version].filter(Boolean).join(' ') }}<template v-if="item.metadata?.printerModel"> · {{ item.metadata.printerModel }}</template>
-              </v-tooltip>
-            </v-chip>
-            <span
-              v-else
-              class="text-medium-emphasis"
-              >-</span
-            >
-          </template>
-
-          <!-- Material Column -->
-          <template #item.material="{ item }">
-            <template v-if="item.metadata?.filamentType">
-              <template v-if="Array.isArray(item.metadata.filamentType)">
-                <v-chip
-                  v-for="(type, idx) in item.metadata.filamentType"
-                  :key="idx"
-                  size="small"
-                  variant="tonal"
-                  color="orange"
-                  class="mr-1 mb-1"
-                >
-                  {{ type }}
-                </v-chip>
-              </template>
-              <template v-else>
-                <v-chip size="small" variant="tonal" color="orange">
-                  {{ item.metadata.filamentType }}
-                </v-chip>
-              </template>
-            </template>
-            <span v-else-if="!item.metadata?.filamentColors?.length" class="text-medium-emphasis">-</span>
-            <div
-              v-if="item.metadata?.filamentColors?.length"
-              class="d-flex flex-wrap ga-1 mt-1"
-              data-testid="filament-colors"
-            >
-              <v-tooltip
-                v-for="(color, idx) in item.metadata.filamentColors"
-                :key="idx"
-                :text="color"
-                location="top"
-              >
-                <template #activator="{ props }">
-                  <span
-                    v-bind="props"
-                    class="filament-color-dot"
-                    :style="{ backgroundColor: color }"
-                    :aria-label="t('files.filamentColor', { color })"
-                  />
-                </template>
-              </v-tooltip>
-            </div>
-          </template>
-
-          <!-- Temperatures Column -->
-          <template #item.temperatures="{ item }">
-            <div
-              v-if="
-                item.metadata?.nozzleTemperature ||
-                item.metadata?.bedTemperature
-              "
-              class="text-caption"
-            >
-              <div v-if="item.metadata.nozzleTemperature">
-                🔥 {{ item.metadata.nozzleTemperature }}°C
-              </div>
-              <div v-if="item.metadata.bedTemperature">
-                🛏️ {{ item.metadata.bedTemperature }}°C
-              </div>
-            </div>
-            <span
-              v-else
-              class="text-medium-emphasis"
-              >-</span
-            >
-          </template>
-
-          <!-- Plates Column -->
-          <template #item.plates="{ item }">
-            <v-chip
-              size="small"
-              variant="tonal"
-              color="blue"
-            >
-              <v-icon
-                start
-                size="small"
-                >layers</v-icon
-              >
-              {{ item.metadata?.totalPlates ?? 1 }}
-            </v-chip>
-          </template>
-
-          <!-- Printer Model Column -->
-          <template #item.printerModel="{ item }">
-            <div
-              v-if="item.metadata?.printerModel"
-              class="text-caption"
-            >
-              {{ item.metadata.printerModel }}
-            </div>
-            <span
-              v-else
-              class="text-medium-emphasis"
-              >-</span
-            >
-          </template>
-
-          <!-- Print Time Column -->
-          <template #item.printTime="{ item }">
-            <div
-              v-if="item.metadata?.gcodePrintTimeSeconds"
-              class="text-body-2"
-            >
+            <div class="d-flex flex-wrap align-center ga-1 text-caption text-medium-emphasis mt-1">
               <v-chip
-                color="info"
-                size="small"
+                v-if="getSlicerInfo(item.metadata)"
+                size="x-small"
                 variant="tonal"
+                label
+                :color="getSlicerInfo(item.metadata)!.color"
+                data-testid="file-slicer"
               >
-                <v-icon
-                  start
-                  size="small"
-                  >schedule</v-icon
-                >
-                {{ formatDuration(item.metadata.gcodePrintTimeSeconds) }}
+                {{ getSlicerInfo(item.metadata)!.name }}
+                <v-tooltip activator="parent" location="top">
+                  {{ [getSlicerInfo(item.metadata)!.name, getSlicerInfo(item.metadata)!.version].filter(Boolean).join(' ') }}
+                </v-tooltip>
               </v-chip>
-            </div>
-            <span
-              v-else
-              class="text-medium-emphasis"
-              >-</span
-            >
-          </template>
-
-          <!-- Filament Column -->
-          <template #item.filament="{ item }">
-            <div v-if="item.metadata?.filamentUsedGrams !== undefined && item.metadata?.filamentUsedGrams !== null" class="text-body-2">
-              <v-chip color="green" size="small" variant="tonal">
-                <v-icon start size="small">fitness_center</v-icon>
-                <template v-if="Array.isArray(item.metadata.filamentUsedGrams)">
-                  <span v-for="(val, idx) in item.metadata.filamentUsedGrams" :key="idx">
-                    {{ val != null ? val.toFixed(1) : '-' }}g<span v-if="idx < item.metadata.filamentUsedGrams.length - 1">, </span>
-                  </span>
-                </template>
-                <template v-else>
-                  {{ item.metadata.filamentUsedGrams.toFixed(1) }}g
-                </template>
+              <v-chip
+                v-if="item.fileFormat === '3mf' && item.metadata?.hasGcode === false"
+                color="warning"
+                size="x-small"
+                variant="tonal"
+                label
+              >
+                {{ t('files.notSliced') }}
+                <v-tooltip activator="parent" location="top">{{ t('files.notSlicedHint') }}</v-tooltip>
               </v-chip>
-            </div>
-            <span
-              v-else
-              class="text-medium-emphasis"
-              >-</span
-            >
-          </template>
-
-          <!-- Created Date Column -->
-          <template #item.createdAt="{ item }">
-            <div class="text-body-2">
-              <div>{{ formatDate(item.createdAt) }}</div>
-              <div class="text-caption text-medium-emphasis">
+              <template v-if="item.metadata?.printerModel">
+                <span>{{ item.metadata.printerModel }}</span><span>·</span>
+              </template>
+              <span>{{ item.fileFormat.toUpperCase() }} {{ formatFileSize(item.fileSize) }}</span>
+              <span>·</span>
+              <span>
                 {{ formatRelativeTime(item.createdAt) }}
-              </div>
+                <v-tooltip activator="parent" location="top">{{ formatDate(item.createdAt) }}</v-tooltip>
+              </span>
+              <template v-if="folderOf(item) !== currentFolder">
+                <span>·</span>
+                <v-icon size="x-small">folder</v-icon>
+                <span>{{ folderOf(item) || t('files.folders.allFiles') }}</span>
+              </template>
             </div>
-          </template>
+          </div>
+        </template>
 
-          <!-- Actions Column -->
-          <template #item.actions="{ item }">
+        <!-- Filament: colors, then material -->
+        <template #item.material="{ item }">
+          <div
+            v-if="item.metadata?.filamentColors?.length"
+            class="d-flex flex-wrap ga-1 mb-1"
+            data-testid="filament-colors"
+          >
+            <v-tooltip
+              v-for="(color, idx) in item.metadata.filamentColors"
+              :key="idx"
+              :text="color"
+              location="top"
+            >
+              <template #activator="{ props }">
+                <span
+                  v-bind="props"
+                  class="filament-color-dot"
+                  :style="{ backgroundColor: color }"
+                  :aria-label="t('files.filamentColor', { color })"
+                />
+              </template>
+            </v-tooltip>
+          </div>
+          <div class="text-body-2">
+            {{ fileFacets(item).material.join(' · ') || '-' }}
+          </div>
+        </template>
+
+        <!-- Print: time and grams, then temperatures and plates -->
+        <template #item.printTime="{ item }">
+          <div v-if="item.metadata?.gcodePrintTimeSeconds || fileTotalGrams(item) !== null" class="print-cell">
+            <div class="text-body-2 font-weight-medium">
+              <template v-if="item.metadata?.gcodePrintTimeSeconds">{{ formatDuration(item.metadata.gcodePrintTimeSeconds) }}</template>
+              <template v-if="item.metadata?.gcodePrintTimeSeconds && fileTotalGrams(item) !== null"> · </template>
+              <template v-if="fileTotalGrams(item) !== null">
+                {{ fileTotalGrams(item)!.toFixed(1) }} g
+                <v-tooltip v-if="Array.isArray(item.metadata?.filamentUsedGrams)" activator="parent" location="top">
+                  {{ item.metadata!.filamentUsedGrams.map((g: number | null) => (g != null ? g.toFixed(1) : '-') + ' g').join(' + ') }}
+                </v-tooltip>
+              </template>
+            </div>
+            <div class="text-caption text-medium-emphasis">
+              <template v-if="item.metadata?.nozzleTemperature || item.metadata?.bedTemperature">
+                {{ item.metadata?.nozzleTemperature ?? '-' }}° / {{ item.metadata?.bedTemperature ?? '-' }}° ·
+              </template>
+              {{ t('files.platesCount', Number(item.metadata?.totalPlates ?? 1)) }}
+            </div>
+          </div>
+          <span v-else class="text-caption text-medium-emphasis">
+            {{ item.fileFormat === '3mf' && item.metadata?.hasGcode === false ? t('files.sliceFirst') : t('files.notAnalyzed') }}
+          </span>
+        </template>
+
+        <!-- Actions: queue, and the rest in a menu -->
+        <template #item.actions="{ item }">
+          <div class="d-flex align-center justify-end ga-1">
             <v-btn
-              icon="add_to_queue"
               size="small"
-              variant="text"
+              variant="tonal"
               color="primary"
+              :disabled="item.fileFormat === '3mf' && item.metadata?.hasGcode === false"
+              data-testid="file-queue"
               @click="openQueueDialog(item)"
             >
-              <v-icon>add_to_queue</v-icon>
-              <v-tooltip
-                activator="parent"
-                location="top"
-              >
-                {{ t('files.actions.addToQueue') }}
-              </v-tooltip>
+              <v-icon start>add_to_queue</v-icon>
+              {{ t('files.actions.queueShort') }}
             </v-btn>
-            <v-btn
-              icon="analytics"
-              size="small"
-              variant="text"
-              color="info"
-              @click="analyzeFile(item)"
-              :loading="analyzingFiles.has(item.fileStorageId)"
-            >
-              <v-icon>analytics</v-icon>
-              <v-tooltip
-                activator="parent"
-                location="top"
-              >
-                {{ t('files.actions.analyze') }}
-              </v-tooltip>
-            </v-btn>
-            <v-btn
-              icon="visibility"
-              size="small"
-              variant="text"
-              color="primary"
-              @click="viewFile(item)"
-            >
-              <v-icon>visibility</v-icon>
-              <v-tooltip
-                activator="parent"
-                location="top"
-              >
-                {{ t('files.actions.viewDetails') }}
-              </v-tooltip>
-            </v-btn>
-            <v-btn
-              icon="download"
-              size="small"
-              variant="text"
-              color="primary"
-              :loading="downloadingFiles.has(item.fileStorageId)"
-              @click="downloadFile(item)"
-            >
-              <v-icon>download</v-icon>
-              <v-tooltip
-                activator="parent"
-                location="top"
-              >
-                {{ t('files.actions.download') }}
-              </v-tooltip>
-            </v-btn>
-            <v-btn
-              icon="delete"
-              size="small"
-              variant="text"
-              color="error"
-              @click="deleteFile(item)"
-            >
-              <v-icon>delete</v-icon>
-              <v-tooltip
-                activator="parent"
-                location="top"
-              >
-                {{ t('files.actions.delete') }}
-              </v-tooltip>
-            </v-btn>
-          </template>
-        </v-data-table>
-      </v-card-text>
+            <v-menu location="bottom end">
+              <template #activator="{ props }">
+                <v-btn
+                  v-bind="props"
+                  icon
+                  size="small"
+                  variant="text"
+                  :loading="analyzingFiles.has(item.fileStorageId) || downloadingFiles.has(item.fileStorageId)"
+                  :aria-label="t('files.moreActions')"
+                  data-testid="file-more"
+                >
+                  <v-icon>more_vert</v-icon>
+                </v-btn>
+              </template>
+              <v-list density="compact">
+                <v-list-item prepend-icon="visibility" :title="t('files.actions.viewDetails')" @click="viewFile(item)" />
+                <v-list-item prepend-icon="analytics" :title="t('files.actions.analyze')" @click="analyzeFile(item)" />
+                <v-list-item prepend-icon="download" :title="t('files.actions.download')" @click="downloadFile(item)" />
+                <v-list-item prepend-icon="drive_file_move" :title="t('files.move.move')" @click="moveOneFile(item)" />
+                <v-divider class="my-1" />
+                <v-list-item
+                  prepend-icon="delete"
+                  base-color="error"
+                  :title="t('files.actions.delete')"
+                  @click="deleteFile(item)"
+                />
+              </v-list>
+            </v-menu>
+          </div>
+        </template>
+      </v-data-table>
     </v-card>
 
     <FileDetailsDialog
@@ -628,6 +502,11 @@ import { formatDate, formatRelativeTime, formatDuration } from '@/utils/date-tim
 import { getSlicerInfo } from '@/shared/slicer-info.util'
 import {
   FILE_FILTER_KEYS,
+  FILE_SORTS,
+  fileFacets,
+  isFileSort,
+  sortFiles,
+  type FileSort,
   fileFilterOptions,
   fileFiltersFromQuery,
   fileFiltersToQuery,
@@ -665,38 +544,13 @@ const bulkDeleting = ref(false)
 const bulkMode = ref<'selected' | 'all' | null>(null)
 const bulkProgress = ref({ done: 0, total: 0 })
 
+// Four blocks instead of one column per value; sorting is done by the "Sort by" select
 const headers = computed(() => [
-  { title: '', key: 'thumbnail', sortable: false, width: '80px' },
-  { title: t('files.headers.fileName'), key: 'fileName', sortable: true },
-  { title: t('files.headers.type'), key: 'printerType', sortable: false },
-  { title: t('files.headers.material'), key: 'material', sortable: false },
-  { title: t('files.headers.temps'), key: 'temperatures', sortable: false },
-  {
-    title: t('files.headers.plates'),
-    key: 'plates',
-    sortable: true,
-    value: (item: FileMetadata) => Number(item.metadata?.totalPlates ?? 1)
-  },
-  {
-    title: t('files.headers.model'),
-    key: 'printerModel',
-    sortable: true,
-    value: (item: FileMetadata) => item.metadata?.printerModel ?? ''
-  },
-  {
-    title: t('files.headers.printTime'),
-    key: 'printTime',
-    sortable: true,
-    value: (item: FileMetadata) => item.metadata?.gcodePrintTimeSeconds ?? -1
-  },
-  {
-    title: t('files.headers.filament'),
-    key: 'filament',
-    sortable: true,
-    value: (item: FileMetadata) => fileTotalGrams(item) ?? -1
-  },
-  { title: t('files.headers.created'), key: 'createdAt', sortable: true },
-  { title: t('files.headers.actions'), key: 'actions', sortable: false, align: 'end' as const }
+  { title: '', key: 'thumbnail', sortable: false, width: '72px' },
+  { title: t('files.headers.file'), key: 'fileName', sortable: false },
+  { title: t('files.headers.filament'), key: 'material', sortable: false, width: '170px' },
+  { title: t('files.headers.print'), key: 'printTime', sortable: false, width: '200px' },
+  { title: t('files.headers.actions'), key: 'actions', sortable: false, align: 'end' as const, width: '150px' }
 ])
 
 const totalCount = computed(() => files.value.length)
@@ -737,6 +591,22 @@ const filterItems = computed(() =>
 const clearFilters = () => {
   for (const key of FILE_FILTER_KEYS) filters[key] = []
 }
+const removeFilter = (key: FileFilterKey, value: string) => {
+  filters[key] = (filters[key] as string[]).filter((v) => v !== value) as any
+}
+const filtersOpen = ref(false)
+const activeFilterCount = computed(() => FILE_FILTER_KEYS.reduce((n, key) => n + filters[key].length, 0))
+
+// Sort, kept in the address with the filters (?sort=time)
+const sortChoice = ref<FileSort>(isFileSort(route.query.sort) ? route.query.sort : 'created')
+const sortChoices = computed(() => FILE_SORTS.map((value) => ({ value, title: t(`files.sort.${ value }`) })))
+const sortedFiles = computed(() => sortFiles(filteredFiles.value, sortChoice.value))
+watch(sortChoice, (value) => {
+  const query = { ...route.query }
+  if (value === 'created') delete query.sort
+  else query.sort = value
+  router.replace({ query }).catch(() => undefined)
+})
 watch(
   () => FILE_FILTER_KEYS.map((key) => filters[key].join('\u0000')).join('|'),
   () => {
@@ -869,6 +739,20 @@ const deleteCurrentFolder = async () => {
     snackbar.error(t('files.folders.deleteFailed'))
   }
 }
+
+// Moving one file from its menu uses the move dialog with only that file selected
+const movingOne = ref(false)
+const moveOneFile = (file: FileMetadata) => {
+  selectedIds.value = [file.fileStorageId]
+  movingOne.value = true
+  openMoveDialog()
+}
+watch(moveDialog, (open) => {
+  if (!open && movingOne.value) {
+    movingOne.value = false
+    selectedIds.value = []
+  }
+})
 
 const openMoveDialog = () => {
   moveTarget.value = currentFolder.value || null
@@ -1042,10 +926,13 @@ const analyzeFile = async (file: FileMetadata) => {
 }
 
 const handleDragOver = (e: DragEvent) => {
-  e.preventDefault()
+  if (isFileDrag(e)) e.preventDefault()
 }
 
+const isFileDrag = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files')
+
 const handleDragEnter = (e: DragEvent) => {
+  if (!isFileDrag(e)) return
   e.preventDefault()
   dragDepth.value++
   if (dragDepth.value === 1) {
@@ -1054,14 +941,16 @@ const handleDragEnter = (e: DragEvent) => {
 }
 
 const handleDragLeave = (e: DragEvent) => {
+  if (!isFileDrag(e)) return
   e.preventDefault()
-  dragDepth.value--
+  dragDepth.value = Math.max(0, dragDepth.value - 1)
   if (dragDepth.value === 0) {
     isDragging.value = false
   }
 }
 
 const handleDrop = async (e: DragEvent) => {
+  if (!isFileDrag(e)) return
   e.preventDefault()
   dragDepth.value = 0
   isDragging.value = false
@@ -1123,6 +1012,71 @@ const openQueueDialog = (file: FileMetadata) => {
 </script>
 
 <style scoped>
+.files-page {
+  position: relative;
+}
+
+.files-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 14px 16px;
+}
+
+.files-search {
+  flex: 0 1 300px;
+  min-width: 200px;
+}
+
+.files-filter-panel {
+  width: min(480px, calc(100vw - 32px));
+}
+
+.files-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  min-height: 60px;
+}
+
+.files-bulk-bar {
+  background: rgba(var(--v-theme-primary), 0.1);
+}
+
+.files-sort {
+  flex: 0 0 220px;
+}
+
+.file-name {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  background: rgba(var(--v-theme-background), 0.75);
+  pointer-events: none;
+}
+
+.drop-overlay-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 48px;
+  border: 2px dashed rgb(var(--v-theme-primary));
+  border-radius: 16px;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-primary));
+}
+
 .file-filter {
   min-width: 170px;
   max-width: 260px;

@@ -155,11 +155,13 @@
     "loadFailed": "No se pudieron cargar los archivos",
     "upload": {
       "title": "Subir archivos",
-      "hint": "Arrastra y suelta archivos aquí o haz clic para buscarlos",
+      "hint": "También puedes arrastrar archivos a cualquier parte de esta página",
       "select": "Elegir archivos",
       "failedShort": "Falló",
       "uploaded": "{name} subido",
-      "failed": "No se pudo subir {name}"
+      "failed": "No se pudo subir {name}",
+      "button": "Subir",
+      "dropHere": "Suelta los archivos para subirlos a \"{folder}\""
     },
     "headers": {
       "fileName": "Nombre",
@@ -171,7 +173,9 @@
       "printTime": "Tiempo",
       "filament": "Filamento",
       "created": "Creado",
-      "actions": "Acciones"
+      "actions": "Acciones",
+      "file": "Archivo",
+      "print": "Impresión"
     },
     "filamentColor": "Color de filamento {color}",
     "actions": {
@@ -179,7 +183,8 @@
       "analyze": "Analizar archivo",
       "viewDetails": "Ver detalles",
       "delete": "Borrar archivo",
-      "download": "Descargar archivo"
+      "download": "Descargar archivo",
+      "queueShort": "Encolar"
     },
     "confirmDelete": "¿Borrar el archivo \"{name}\"? No se puede deshacer.",
     "deleted": "Archivo borrado",
@@ -205,7 +210,8 @@
       "deleteFailed": "No se pudo borrar la carpeta",
       "invalidEmpty": "El nombre de la carpeta no puede estar vacío",
       "invalidDots": "El nombre de la carpeta no puede contener \"..\"",
-      "invalidChars": "Usa letras, números, espacios y - _ . ( )"
+      "invalidChars": "Usa letras, números, espacios y - _ . ( )",
+      "newShort": "Carpeta"
     },
     "bulk": {
       "deleteSelected": "Borrar seleccionados ({n})",
@@ -220,7 +226,8 @@
       "confirmFolder": "¿Borrar los {n} archivo(s) de la carpeta \"{folder}\"? No se puede deshacer.",
       "confirmAll": "¿Borrar TODOS los {n} archivo(s) de la biblioteca? No se puede deshacer.",
       "deleted": "Se borró {n} archivo | Se borraron {n} archivos",
-      "deletedWithFailures": "Se borraron {n} archivo(s), {failed} fallaron"
+      "deletedWithFailures": "Se borraron {n} archivo(s), {failed} fallaron",
+      "selected": "{n} seleccionado | {n} seleccionados"
     },
     "move": {
       "title": "Mover {n} archivo | Mover {n} archivos",
@@ -277,8 +284,25 @@
       "plates_single": "Una",
       "plates_multiple": "Varias",
       "clear": "Quitar filtros",
-      "matching": "{n} archivo(s)"
-    }
+      "matching": "{n} archivo(s)",
+      "title": "Filtros",
+      "noValues": "Ningún archivo tiene este dato todavía.",
+      "show": "Ver {n} archivo(s)"
+    },
+    "sort": {
+      "label": "Ordenar por",
+      "created": "Más recientes",
+      "name": "Nombre",
+      "time": "Tiempo de impresión",
+      "grams": "Gramos de filamento",
+      "model": "Modelo de impresora",
+      "plates": "Bandejas"
+    },
+    "moreActions": "Más acciones",
+    "noMatches": "Ningún archivo coincide con la búsqueda y los filtros",
+    "platesCount": "{n} bandeja | {n} bandejas",
+    "sliceFirst": "Lamínalo antes de imprimir",
+    "notAnalyzed": "Sin analizar"
   },
   "printerState": {
     "disabled": "Deshabilitada",

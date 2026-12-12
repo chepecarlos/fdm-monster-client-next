@@ -109,3 +109,37 @@ export function fileTotalGrams(file: FileWithMetadata): number | null {
   if (Array.isArray(grams)) return grams.reduce((sum: number, g) => sum + (Number(g) || 0), 0)
   return typeof grams === 'number' ? grams : null
 }
+
+export const FILE_SORTS = ['created', 'name', 'time', 'grams', 'model', 'plates'] as const
+export type FileSort = (typeof FILE_SORTS)[number]
+export const isFileSort = (value: unknown): value is FileSort => FILE_SORTS.includes(value as FileSort)
+
+interface SortableFile extends FileWithMetadata {
+  fileName: string
+  createdAt: string | Date
+}
+
+/**
+ * Files sorted for File Storage: newest first, by name, or the longest / heaviest / most plates first; files without
+ * the value go last. Model sorts alphabetically.
+ */
+export function sortFiles<T extends SortableFile>(files: T[], sort: FileSort): T[] {
+  const name = (f: T) => String(f.metadata?._originalFileName || f.fileName)
+  const newest = (a: T, b: T) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  const desc = (value: (f: T) => number | null | undefined) => (a: T, b: T) =>
+    (value(b) ?? -1) - (value(a) ?? -1) || newest(a, b)
+  const compare: Record<FileSort, (a: T, b: T) => number> = {
+    created: newest,
+    name: (a, b) => name(a).localeCompare(name(b), undefined, { numeric: true, sensitivity: 'base' }),
+    time: desc((f) => f.metadata?.gcodePrintTimeSeconds),
+    grams: desc((f) => fileTotalGrams(f)),
+    plates: desc((f) => Number(f.metadata?.totalPlates ?? 1)),
+    model: (a, b) => {
+      const ma = String(a.metadata?.printerModel ?? '')
+      const mb = String(b.metadata?.printerModel ?? '')
+      if (!ma !== !mb) return ma ? -1 : 1
+      return ma.localeCompare(mb) || newest(a, b)
+    }
+  }
+  return [...files].sort(compare[sort])
+}
