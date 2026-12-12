@@ -286,157 +286,77 @@
         :loading-text="t('files.loading')"
         :no-data-text="searchQuery || activeFilterCount ? t('files.noMatches') : t('files.noData')"
         :items-per-page="25"
+        :hide-default-header="isPhone"
+        :class="{ 'files-table-phone': isPhone }"
       >
+        <!-- Phone: every file is a compact card instead of a row of columns -->
+        <template v-if="isPhone" #item="{ item, internalItem, isSelected, toggleSelect }">
+          <tr class="file-card-row">
+            <td :colspan="headers.length + 1" class="file-card-cell">
+              <div class="file-card" :class="{ selected: isSelected(internalItem) }" data-testid="file-card">
+                <v-checkbox-btn
+                  :model-value="isSelected(internalItem)"
+                  density="compact"
+                  class="file-card-check"
+                  @update:model-value="toggleSelect(internalItem)"
+                />
+                <div class="file-card-thumb">
+                  <FileThumbnailCell :file-storage-id="item.fileStorageId" :thumbnails="item.thumbnails || []"/>
+                </div>
+                <div class="file-card-main">
+                  <FileNameBlock :file="item" :current-folder="currentFolder" />
+                  <div class="file-card-details">
+                    <FileFilamentBlock :file="item" />
+                    <FilePrintBlock :file="item" />
+                  </div>
+                </div>
+                <FileActions
+                  class="file-card-actions"
+                  :file="item"
+                  :busy="analyzingFiles.has(item.fileStorageId) || downloadingFiles.has(item.fileStorageId)"
+                  @queue="openQueueDialog(item)"
+                  @details="viewFile(item)"
+                  @analyze="analyzeFile(item)"
+                  @download="downloadFile(item)"
+                  @move="moveOneFile(item)"
+                  @delete="deleteFile(item)"
+                />
+              </div>
+            </td>
+          </tr>
+        </template>
+
         <template #item.thumbnail="{ item }">
           <FileThumbnailCell :file-storage-id="item.fileStorageId" :thumbnails="item.thumbnails || []"/>
         </template>
 
         <!-- File: name, then slicer, printer model, size, date and folder -->
         <template #item.fileName="{ item }">
-          <div class="py-2">
-            <div class="text-body-2 font-weight-medium file-name">
-              {{ item.metadata?._originalFileName || item.fileName }}
-            </div>
-            <div class="d-flex flex-wrap align-center ga-1 text-caption text-medium-emphasis mt-1">
-              <v-chip
-                v-if="getSlicerInfo(item.metadata)"
-                size="x-small"
-                variant="tonal"
-                label
-                :color="getSlicerInfo(item.metadata)!.color"
-                data-testid="file-slicer"
-              >
-                {{ getSlicerInfo(item.metadata)!.name }}
-                <v-tooltip activator="parent" location="top">
-                  {{ [getSlicerInfo(item.metadata)!.name, getSlicerInfo(item.metadata)!.version].filter(Boolean).join(' ') }}
-                </v-tooltip>
-              </v-chip>
-              <v-chip
-                v-if="item.fileFormat === '3mf' && item.metadata?.hasGcode === false"
-                color="warning"
-                size="x-small"
-                variant="tonal"
-                label
-              >
-                {{ t('files.notSliced') }}
-                <v-tooltip activator="parent" location="top">{{ t('files.notSlicedHint') }}</v-tooltip>
-              </v-chip>
-              <template v-if="item.metadata?.printerModel">
-                <span>{{ item.metadata.printerModel }}</span><span>·</span>
-              </template>
-              <span>{{ item.fileFormat.toUpperCase() }} {{ formatFileSize(item.fileSize) }}</span>
-              <span>·</span>
-              <span>
-                {{ formatRelativeTime(item.createdAt) }}
-                <v-tooltip activator="parent" location="top">{{ formatDate(item.createdAt) }}</v-tooltip>
-              </span>
-              <template v-if="folderOf(item) !== currentFolder">
-                <span>·</span>
-                <v-icon size="x-small">folder</v-icon>
-                <span>{{ folderOf(item) || t('files.folders.allFiles') }}</span>
-              </template>
-            </div>
-          </div>
+          <FileNameBlock :file="item" :current-folder="currentFolder" />
         </template>
 
         <!-- Filament: colors, then material -->
         <template #item.material="{ item }">
-          <div
-            v-if="item.metadata?.filamentColors?.length"
-            class="d-flex flex-wrap ga-1 mb-1"
-            data-testid="filament-colors"
-          >
-            <v-tooltip
-              v-for="(color, idx) in item.metadata.filamentColors"
-              :key="idx"
-              :text="color"
-              location="top"
-            >
-              <template #activator="{ props }">
-                <span
-                  v-bind="props"
-                  class="filament-color-dot"
-                  :style="{ backgroundColor: color }"
-                  :aria-label="t('files.filamentColor', { color })"
-                />
-              </template>
-            </v-tooltip>
-          </div>
-          <div class="text-body-2">
-            {{ fileFacets(item).material.join(' · ') || '-' }}
-          </div>
+          <FileFilamentBlock :file="item" />
         </template>
 
         <!-- Print: time and grams, then temperatures and plates -->
         <template #item.printTime="{ item }">
-          <div v-if="item.metadata?.gcodePrintTimeSeconds || fileTotalGrams(item) !== null" class="print-cell">
-            <div class="text-body-2 font-weight-medium">
-              <template v-if="item.metadata?.gcodePrintTimeSeconds">{{ formatDuration(item.metadata.gcodePrintTimeSeconds) }}</template>
-              <template v-if="item.metadata?.gcodePrintTimeSeconds && fileTotalGrams(item) !== null"> · </template>
-              <template v-if="fileTotalGrams(item) !== null">
-                {{ fileTotalGrams(item)!.toFixed(1) }} g
-                <v-tooltip v-if="Array.isArray(item.metadata?.filamentUsedGrams)" activator="parent" location="top">
-                  {{ item.metadata!.filamentUsedGrams.map((g: number | null) => (g != null ? g.toFixed(1) : '-') + ' g').join(' + ') }}
-                </v-tooltip>
-              </template>
-            </div>
-            <div class="text-caption text-medium-emphasis">
-              <template v-if="item.metadata?.nozzleTemperature || item.metadata?.bedTemperature">
-                {{ item.metadata?.nozzleTemperature ?? '-' }}° / {{ item.metadata?.bedTemperature ?? '-' }}° ·
-              </template>
-              {{ t('files.platesCount', Number(item.metadata?.totalPlates ?? 1)) }}
-            </div>
-          </div>
-          <span v-else class="text-caption text-medium-emphasis">
-            {{ item.fileFormat === '3mf' && item.metadata?.hasGcode === false ? t('files.sliceFirst') : t('files.notAnalyzed') }}
-          </span>
+          <FilePrintBlock :file="item" />
         </template>
 
         <!-- Actions: queue, and the rest in a menu -->
         <template #item.actions="{ item }">
-          <div class="d-flex align-center justify-end ga-1">
-            <v-btn
-              icon
-              size="small"
-              variant="tonal"
-              color="primary"
-              :disabled="item.fileFormat === '3mf' && item.metadata?.hasGcode === false"
-              :aria-label="t('files.actions.addToQueue')"
-              data-testid="file-queue"
-              @click="openQueueDialog(item)"
-            >
-              <v-icon>add_to_queue</v-icon>
-              <v-tooltip activator="parent" location="top">{{ t('files.actions.addToQueue') }}</v-tooltip>
-            </v-btn>
-            <v-menu location="bottom end">
-              <template #activator="{ props }">
-                <v-btn
-                  v-bind="props"
-                  icon
-                  size="small"
-                  variant="text"
-                  :loading="analyzingFiles.has(item.fileStorageId) || downloadingFiles.has(item.fileStorageId)"
-                  :aria-label="t('files.moreActions')"
-                  data-testid="file-more"
-                >
-                  <v-icon>more_vert</v-icon>
-                </v-btn>
-              </template>
-              <v-list density="compact">
-                <v-list-item prepend-icon="visibility" :title="t('files.actions.viewDetails')" @click="viewFile(item)" />
-                <v-list-item prepend-icon="analytics" :title="t('files.actions.analyze')" @click="analyzeFile(item)" />
-                <v-list-item prepend-icon="download" :title="t('files.actions.download')" @click="downloadFile(item)" />
-                <v-list-item prepend-icon="drive_file_move" :title="t('files.move.move')" @click="moveOneFile(item)" />
-                <v-divider class="my-1" />
-                <v-list-item
-                  prepend-icon="delete"
-                  base-color="error"
-                  :title="t('files.actions.delete')"
-                  @click="deleteFile(item)"
-                />
-              </v-list>
-            </v-menu>
-          </div>
+          <FileActions
+            :file="item"
+            :busy="analyzingFiles.has(item.fileStorageId) || downloadingFiles.has(item.fileStorageId)"
+            @queue="openQueueDialog(item)"
+            @details="viewFile(item)"
+            @analyze="analyzeFile(item)"
+            @download="downloadFile(item)"
+            @move="moveOneFile(item)"
+            @delete="deleteFile(item)"
+          />
         </template>
       </v-data-table>
     </v-card>
@@ -480,6 +400,7 @@
 <script lang="ts" setup>
 import { ref, computed, onMounted, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDisplay } from 'vuetify'
 import {
   FileStorageService,
   type FileMetadata,
@@ -499,20 +420,15 @@ import {
 } from '@/utils/virtual-folders.util'
 import { usePrinterStore } from '@/store/printer.store'
 import { useSnackbar } from '@/shared/snackbar.composable'
-import { formatFileSize } from '@/utils/file-size.util'
-import { formatDate, formatRelativeTime, formatDuration } from '@/utils/date-time.utils'
-import { getSlicerInfo } from '@/shared/slicer-info.util'
 import {
   FILE_FILTER_KEYS,
   FILE_SORTS,
-  fileFacets,
   isFileSort,
   sortFiles,
   type FileSort,
   fileFilterOptions,
   fileFiltersFromQuery,
   fileFiltersToQuery,
-  fileTotalGrams,
   hasFileFilters,
   matchesFileFilters,
   type FileFilterKey,
@@ -523,6 +439,9 @@ import FileDetailsDialog from './FileDetailsDialog.vue'
 import QueueFileDialog from './QueueFileDialog.vue'
 
 const { t } = useI18n()
+// Below 700px the table does not fit: files are shown as cards
+const { width: screenWidth } = useDisplay()
+const isPhone = computed(() => screenWidth.value < 700)
 const snackbar = useSnackbar()
 const printerStore = usePrinterStore()
 
@@ -1052,6 +971,71 @@ const openQueueDialog = (file: FileMetadata) => {
   flex: 0 0 220px;
 }
 
+.file-card-cell {
+  padding: 0 !important;
+  height: auto !important;
+}
+
+.file-card {
+  display: grid;
+  grid-template-columns: auto 56px minmax(0, 1fr);
+  grid-template-areas:
+    'check thumb main'
+    '. . actions';
+  gap: 4px 10px;
+  align-items: start;
+  padding: 12px 12px 8px 4px;
+}
+
+.file-card.selected {
+  background: rgba(var(--v-theme-primary), 0.08);
+}
+
+.file-card-check {
+  grid-area: check;
+}
+
+.file-card-thumb {
+  grid-area: thumb;
+  width: 56px;
+  overflow: hidden;
+}
+
+.file-card-main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.file-card-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: flex-start;
+}
+
+.file-card-actions {
+  grid-area: actions;
+}
+
+@media (max-width: 699px) {
+  .files-toolbar {
+    padding: 12px;
+  }
+
+  .files-search {
+    order: 10;
+    flex: 1 1 100%;
+  }
+
+  .files-bar {
+    padding: 8px 12px;
+  }
+
+  .files-sort {
+    flex: 1 1 100%;
+  }
+}
+
 .file-name {
   overflow-wrap: anywhere;
   user-select: text;
@@ -1093,22 +1077,4 @@ const openQueueDialog = (file: FileMetadata) => {
   background-color: transparent;
 }
 
-.filament-color-dot {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 1px solid rgba(var(--v-border-color), 0.6);
-}
-
-.upload-drop-zone {
-  transition: all 0.3s ease;
-  border: 2px dashed transparent;
-}
-
-.upload-drop-zone.drag-over {
-  border-color: rgb(var(--v-theme-primary));
-  background-color: rgba(var(--v-theme-primary), 0.05);
-  transform: scale(1.01);
-}
 </style>
