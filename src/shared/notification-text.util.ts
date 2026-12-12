@@ -17,12 +17,26 @@ export function notificationText(notification: Pick<NotificationDto, 'code' | 'm
     return { title: notification.message, detail: '' }
   }
 
-  let detail = t(`${ key }.detail`, params as Record<string, unknown>)
+  const values: Record<string, unknown> = { ...params, file: params.fileName || t('notifications.thePrint') }
+  let detail = t(`${ key }.detail`, values)
+  if (notification.code === 'printFinished' && typeof params.durationSeconds === 'number') {
+    detail += ` ${ t('notifications.tookTime', { time: formatDuration(params.durationSeconds) }) }`
+  }
+  if (notification.code === 'submitRecovered') {
+    detail += ` ${ t(params.startedByServer ? 'notifications.startedByServer' : 'notifications.startedByPrinter') }`
+  }
   if (notification.code === 'submitFailed') {
     detail +=
       params.requeuedAt !== null && params.requeuedAt !== undefined
         ? ` ${ t('notifications.requeued', { n: params.requeuedAt }) }`
         : ` ${ t('notifications.markedFailed') }`
   }
-  return { title: t(`${ key }.title`, params as Record<string, unknown>), detail }
+  return { title: t(`${ key }.title`, values), detail }
+}
+
+/** "45 min", "2 h 05 min" */
+export function formatDuration(seconds: number): string {
+  const minutes = Math.max(1, Math.round(seconds / 60))
+  const hours = Math.floor(minutes / 60)
+  return hours ? `${ hours } h ${ String(minutes % 60).padStart(2, '0') } min` : `${ minutes } min`
 }

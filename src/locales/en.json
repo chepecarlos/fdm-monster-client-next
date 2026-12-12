@@ -1383,7 +1383,7 @@
   "notifications": {
     "tooltip": "Notifications ({n} unread)",
     "title": "Notifications",
-    "empty": "No notifications. Failed submissions show up here, even when nobody is looking.",
+    "empty": "No notifications. Failed submissions, finished or stopped prints and printers that stop answering are kept here, even when you are not watching.",
     "markAllRead": "Mark all as read",
     "deleteAll": "Delete all",
     "delete": "Delete notification",
@@ -1400,7 +1400,39 @@
       "submitRefused": {
         "title": "Not sent to {printerName}",
         "detail": "{fileName}: the printer is not ready ({state}). It stays in the queue."
+      },
+      "submitRecovered": {
+        "title": "Slow upload to {printerName}, but it arrived",
+        "detail": "{fileName}: the upload took too long, but the file arrived complete."
+      },
+      "printFinished": {
+        "title": "Finished on {printerName}",
+        "detail": "{fileName}."
+      },
+      "printFailed": {
+        "title": "Print failed on {printerName}",
+        "detail": "{fileName}: {reason}."
+      },
+      "printCancelled": {
+        "title": "Cancelled on {printerName}",
+        "detail": "{fileName}."
+      },
+      "printPaused": {
+        "title": "Paused on {printerName}",
+        "detail": "{file}: it may be out of filament or have a problem. Check the printer."
+      },
+      "printerOffline": {
+        "title": "{printerName} is not answering",
+        "detail": "No answer for {minutes} min."
+      },
+      "printerOnline": {
+        "title": "{printerName} is answering again",
+        "detail": "The connection to the printer is back."
       }
-    }
+    },
+    "tookTime": "Took {time}.",
+    "thePrint": "The print",
+    "startedByServer": "FDM Monster started the print.",
+    "startedByPrinter": "The printer had already started it."
   }
 }

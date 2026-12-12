@@ -1383,7 +1383,7 @@
   "notifications": {
     "tooltip": "Avisos ({n} sin leer)",
     "title": "Avisos",
-    "empty": "No hay avisos. Aquí quedan los envíos que fallan aunque no estés mirando.",
+    "empty": "No hay avisos. Aquí quedan los envíos que fallan, las impresiones que terminan o se detienen y las impresoras que dejan de responder, aunque no estés mirando.",
     "markAllRead": "Marcar todo como leído",
     "deleteAll": "Borrar todos",
     "delete": "Borrar aviso",
@@ -1400,7 +1400,39 @@
       "submitRefused": {
         "title": "No se envió a {printerName}",
         "detail": "{fileName}: la impresora no está lista ({state}). Sigue en la cola."
+      },
+      "submitRecovered": {
+        "title": "Subida lenta a {printerName}, pero llegó",
+        "detail": "{fileName}: la subida tardó demasiado, pero el archivo llegó completo."
+      },
+      "printFinished": {
+        "title": "Terminó en {printerName}",
+        "detail": "{fileName}."
+      },
+      "printFailed": {
+        "title": "Falló la impresión en {printerName}",
+        "detail": "{fileName}: {reason}."
+      },
+      "printCancelled": {
+        "title": "Cancelada en {printerName}",
+        "detail": "{fileName}."
+      },
+      "printPaused": {
+        "title": "En pausa en {printerName}",
+        "detail": "{file}: puede ser falta de filamento o un problema. Revisa la impresora."
+      },
+      "printerOffline": {
+        "title": "{printerName} no responde",
+        "detail": "Sin respuesta desde hace {minutes} min."
+      },
+      "printerOnline": {
+        "title": "{printerName} volvió a responder",
+        "detail": "La conexión con la impresora se recuperó."
       }
-    }
+    },
+    "tookTime": "Duró {time}.",
+    "thePrint": "La impresión",
+    "startedByServer": "FDM Monster inició la impresión.",
+    "startedByPrinter": "La impresora ya la había iniciado."
   }
 }
