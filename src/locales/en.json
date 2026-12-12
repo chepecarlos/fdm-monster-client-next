@@ -771,6 +771,8 @@
     "printerId": "Printer {id}",
     "estimated": "Est. {time}",
     "removeFromQueue": "Remove from queue",
+    "removeOneFromQueue": "Remove one copy from the queue",
+    "showAllPrinters": "Show all printers",
     "reAnalyze": "Re-Analyze",
     "markCompleted": "Mark as Completed",
     "markFailed": "Mark as Failed",

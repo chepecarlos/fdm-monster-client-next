@@ -231,7 +231,7 @@
           v-model:items-per-page="currentItemsPerPage"
           v-model:page="currentPageNumber"
           :headers="computedHeaders"
-          :items="activeTab === 'jobs' ? filteredPrintJobs : queueItems"
+          :items="activeTab === 'jobs' ? filteredPrintJobs : queueGroups"
           :items-length="activeTab === 'jobs' ? totalJobs : queueCount"
           :loading="activeTab === 'jobs' ? loading : loadingQueue"
           :search="activeTab === 'jobs' ? searchText : ''"
@@ -242,7 +242,19 @@
         >
           <!-- Thumbnail Column -->
           <template #item.thumbnail="{ item }">
+            <v-badge
+              v-if="activeTab === 'queue' && item.count > 1"
+              :content="`${item.count}x`"
+              color="primary"
+              location="bottom end"
+            >
+              <FileThumbnailCell
+                :file-storage-id="item.fileStorageId ?? null"
+                :thumbnails="item.thumbnails || []"
+              />
+            </v-badge>
             <FileThumbnailCell
+              v-else
               :file-storage-id="item.fileStorageId ?? item.matchedFileStorageId ?? null"
               :thumbnails="item.thumbnails || []"
             />
@@ -256,7 +268,7 @@
               variant="tonal"
             >
               <v-icon start size="small">format_list_numbered</v-icon>
-              {{ t('jobs.position', { n: item.queuePosition }) }}
+              {{ t('jobs.position', { n: formatPositions(item.positions) }) }}
             </v-chip>
           </template>
 
@@ -450,11 +462,11 @@
                 size="small"
                 variant="text"
                 color="error"
-                @click="removeFromQueue(item.printerId, item.jobId)"
+                @click="removeFromQueue(item.printerId, item.jobIds[item.jobIds.length - 1])"
               >
                 <v-icon>delete</v-icon>
                 <v-tooltip activator="parent" location="top">
-                  {{ t('jobs.removeFromQueue') }}
+                  {{ item.count > 1 ? t('jobs.removeOneFromQueue') : t('jobs.removeFromQueue') }}
                 </v-tooltip>
               </v-btn>
             </div>
@@ -919,13 +931,23 @@
           <!-- Printer Selection -->
           <v-select
             v-model="selectedPrinterForSubmit"
-            :items="availablePrinters"
+            :items="submitPrinters"
             item-title="name"
             item-value="id"
             :label="t('jobs.selectPrinter')"
             prepend-inner-icon="print"
             variant="outlined"
             density="comfortable"
+            hide-details
+          />
+          <v-switch
+            v-if="jobToSubmit?.printerId"
+            v-model="showAllPrintersForSubmit"
+            color="primary"
+            density="compact"
+            hide-details
+            class="mt-2"
+            :label="t('jobs.showAllPrinters')"
           />
         </v-card-text>
 
@@ -958,7 +980,8 @@
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n'
 import { onMounted, ref, computed, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { formatPositions, groupQueueItems } from '@/utils/queue-groups.util'
 import { PrintJobService, type PrintJobDto, type PrintJobSearchPagedParams } from '@/backend/print-job.service'
 import { PrintQueueService } from '@/backend/print-queue.service'
 import { useInvalidateGlobalQueue } from '@/queries/global-queue.query'
@@ -982,6 +1005,7 @@ import { formatDate, formatRelativeTime, formatDuration } from '@/utils/date-tim
 const { t } = useI18n()
 
 const route = useRoute()
+const router = useRouter()
 
 // Tab state (?tab=queue opens the queue, e.g. from the queue menu)
 const tabFromRoute = () => (route.query.tab === 'queue' ? 'queue' : 'jobs')
@@ -995,6 +1019,10 @@ watch(() => route.query.tab, () => {
 watch(activeTab, (newTab) => {
   if (newTab === 'queue') {
     loadQueue()
+  }
+  // Keep the tab in the address, so reloading the page stays on the queue
+  if (tabFromRoute() !== newTab) {
+    router.replace({ query: { ...route.query, tab: newTab === 'queue' ? 'queue' : undefined } })
   }
 })
 
@@ -1478,6 +1506,17 @@ const availablePrinters = computed(() => {
   return printerStore.printers.filter(p => p.enabled)
 })
 
+// The copies of the same file queued on the same printer in one row
+const queueGroups = computed(() => groupQueueItems(queueItems.value))
+
+// A queued job is sent to the printer of its queue; the others only when asked for
+const showAllPrintersForSubmit = ref(false)
+const submitPrinters = computed(() => {
+  const queuedOn = jobToSubmit.value?.printerId
+  if (!queuedOn || showAllPrintersForSubmit.value) return availablePrinters.value
+  return printerStore.printers.filter((p) => p.id === queuedOn)
+})
+
 // Note: Job updates/deletes will be handled by the dialog itself
 // We just need to reload the jobs list when the dialog closes
 // This can be done by watching for dialog close events or manually refreshing
@@ -1842,8 +1881,10 @@ const cancelAddToQueue = () => {
   selectedPrintersForQueue.value = []
 }
 
-const submitToPrinter = (job: PrintJobDto) => {
+const submitToPrinter = (job: any) => {
   jobToSubmit.value = job
+  showAllPrintersForSubmit.value = false
+  selectedPrinterForSubmit.value = job?.printerId ?? null
   showSubmitToPrinterDialog.value = true
 }
 

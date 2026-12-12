@@ -771,6 +771,8 @@
     "printerId": "Impresora {id}",
     "estimated": "Est. {time}",
     "removeFromQueue": "Quitar de la cola",
+    "removeOneFromQueue": "Quitar una copia de la cola",
+    "showAllPrinters": "Mostrar todas las impresoras",
     "reAnalyze": "Volver a analizar",
     "markCompleted": "Marcar como terminado",
     "markFailed": "Marcar como fallido",

@@ -177,6 +177,10 @@ const router = createRouter({
       component: PrintJobsView
     },
     {
+      path: '/queue',
+      redirect: { name: RouteNames.PrintJobs, query: { tab: 'queue' } }
+    },
+    {
       path: '/maintenance-logs',
       name: 'MaintenanceLogs',
       meta: NeedsAuth,
