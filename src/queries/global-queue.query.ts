@@ -16,10 +16,13 @@ interface PlateView {
   filamentGrams?: number;
   skuCount: number;
   totalQueued: number;
+  /** Every printer the plate is queued on, once, with its first queued job and how many copies it has */
   printers: Array<{
     printerId: number;
     printerName: string | undefined;
     queuePosition: number;
+    jobId: number;
+    count: number;
   }>;
 }
 
@@ -62,11 +65,23 @@ export function transformToPlateView(response: GlobalQueueResponse): GlobalQueue
     plate.estimatedTimeSeconds ||= item.estimatedTimeSeconds || undefined;
     plate.filamentGrams ||= item.filamentGrams || undefined;
     plate.totalQueued++;
-    plate.printers.push({
-      printerId: item.printerId,
-      printerName: item.printerName,
-      queuePosition: item.queuePosition,
-    });
+    const printer = plate.printers.find((p) => p.printerId === item.printerId);
+    if (!printer) {
+      plate.printers.push({
+        printerId: item.printerId,
+        printerName: item.printerName,
+        queuePosition: item.queuePosition,
+        jobId: item.jobId,
+        count: 1,
+      });
+    } else {
+      printer.count++;
+      // Send the first copy of the queue of that printer
+      if (item.queuePosition < printer.queuePosition) {
+        printer.queuePosition = item.queuePosition;
+        printer.jobId = item.jobId;
+      }
+    }
   });
 
   const plates = Array.from(plateMap.values());

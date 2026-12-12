@@ -57,4 +57,29 @@ describe('transformToPlateView', () => {
     expect(view.plates[1].estimatedTimeSeconds).toBeUndefined()
     expect(view.plates[1].filamentGrams).toBeUndefined()
   })
+
+  it('lists every printer once with its number of copies and its first queued job', () => {
+    const item = (jobId: number, printerId: number, printerName: string, queuePosition: number) => ({
+      jobId,
+      fileName: 'Soporte.gcode',
+      printerId,
+      printerName,
+      queuePosition,
+      status: 'QUEUED',
+      createdAt: new Date()
+    })
+    const view = transformToPlateView({
+      items: [item(12, 2, 'MK4s', 4), item(10, 2, 'MK4s', 2), item(11, 2, 'MK4s', 3), item(20, 6, 'Lihua', 0)],
+      page: 1,
+      pageSize: 50,
+      totalCount: 4,
+      totalPages: 1
+    })
+
+    expect(view.plates[0].printers).toEqual([
+      { printerId: 2, printerName: 'MK4s', queuePosition: 2, jobId: 10, count: 3 },
+      { printerId: 6, printerName: 'Lihua', queuePosition: 0, jobId: 20, count: 1 }
+    ])
+    expect(view.plates[0].totalQueued).toBe(4)
+  })
 })

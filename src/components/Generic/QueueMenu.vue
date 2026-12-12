@@ -94,7 +94,7 @@
               <span>{{ t('queueMenu.queued', { n: plate.totalQueued }) }}</span>
               <br />
               <span class="text-caption">
-                {{ t('queueMenu.printers') }}: {{ plate.printers.map(p => p.printerName).join(', ') }}
+                {{ t('queueMenu.printers') }}: {{ printerList(plate.printers) }}
               </span>
             </v-list-item-subtitle>
 
@@ -120,12 +120,15 @@
                     <v-list-item
                       v-for="printer in plate.printers"
                       :key="printer.printerId"
-                      @click="submitJobToPrinter(plate.jobId, printer.printerId, plate.fileName, printer.printerName)"
+                      @click="submitJobToPrinter(printer.jobId, printer.printerId, plate.fileName, printer.printerName)"
                     >
                       <template #prepend>
                         <v-icon size="small">print</v-icon>
                       </template>
-                      <v-list-item-title>{{ printer.printerName }}</v-list-item-title>
+                      <v-list-item-title>
+                        {{ printer.printerName }}
+                        <span v-if="printer.count > 1" class="text-medium-emphasis">({{ printer.count }}x)</span>
+                      </v-list-item-title>
                     </v-list-item>
                   </v-list>
                 </v-menu>
@@ -181,6 +184,10 @@ const queueCount = computed(() => queueData.value?.totalJobs || 0)
 const totalPlates = computed(() => queueData.value?.totalPlates || 0)
 const totalJobs = computed(() => queueData.value?.totalJobs || 0)
 const plates = computed(() => queueData.value?.plates || [])
+
+// "MK4s (3x), Lihua": every printer once, with its number of copies
+const printerList = (printers: Array<{ printerName?: string; count: number }>) =>
+  printers.map((p) => (p.count > 1 ? `${p.printerName} (${p.count}x)` : p.printerName)).join(', ')
 const error = computed(() => queryError.value?.message || null)
 
 const { submitQueuedJob } = useQueueSubmit()
