@@ -193,6 +193,7 @@ const pageTitle = computed(() => {
     const settingsPageMap: Record<string, string> = {
       '/settings/floors': 'floors',
       '/settings/printer': 'printer',
+      '/settings/filament': 'filament',
       '/settings/emergency-commands': 'emergencyCommands',
       '/settings/server-protection': 'serverProtection',
       '/settings/user-management': 'users',

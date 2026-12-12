@@ -36,7 +36,8 @@
       "diagnostics": "Diagnostics",
       "experimental": "Experimental",
       "debugSocket": "SocketIO Debug",
-      "about": "About"
+      "about": "About",
+      "filament": "Filament"
     }
   },
   "topBar": {
