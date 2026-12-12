@@ -268,7 +268,17 @@
       "alt": "Thumbnail {n}",
       "cellAlt": "File thumbnail"
     },
-    "downloadFailed": "Failed to download file"
+    "downloadFailed": "Failed to download file",
+    "filters": {
+      "slicer": "Slicer",
+      "material": "Material",
+      "model": "Model",
+      "plates": "Plates",
+      "plates_single": "One",
+      "plates_multiple": "Several",
+      "clear": "Clear filters",
+      "matching": "{n} file(s)"
+    }
   },
   "printerState": {
     "disabled": "Disabled",

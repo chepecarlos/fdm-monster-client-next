@@ -268,7 +268,17 @@
       "alt": "Miniatura {n}",
       "cellAlt": "Miniatura del archivo"
     },
-    "downloadFailed": "No se pudo descargar el archivo"
+    "downloadFailed": "No se pudo descargar el archivo",
+    "filters": {
+      "slicer": "Slicer",
+      "material": "Material",
+      "model": "Modelo",
+      "plates": "Bandejas",
+      "plates_single": "Una",
+      "plates_multiple": "Varias",
+      "clear": "Quitar filtros",
+      "matching": "{n} archivo(s)"
+    }
   },
   "printerState": {
     "disabled": "Deshabilitada",

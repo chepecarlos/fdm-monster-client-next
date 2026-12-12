@@ -101,6 +101,43 @@
         </v-btn>
       </v-card-title>
 
+      <!-- Filters -->
+      <v-card-text class="pt-4 pb-0" data-testid="file-filters">
+        <div class="d-flex align-center flex-wrap ga-3">
+          <v-icon size="small" class="text-medium-emphasis">filter_list</v-icon>
+          <v-select
+            v-for="key in FILE_FILTER_KEYS"
+            :key="key"
+            v-model="filters[key]"
+            :items="filterItems[key]"
+            :label="t(`files.filters.${ key }`)"
+            :data-testid="`file-filter-${ key }`"
+            :disabled="!filterItems[key].length"
+            multiple
+            chips
+            closable-chips
+            clearable
+            density="compact"
+            variant="outlined"
+            hide-details
+            class="file-filter"
+          />
+          <v-btn
+            v-if="hasFileFilters(filters)"
+            size="small"
+            variant="text"
+            prepend-icon="filter_list_off"
+            data-testid="file-filters-clear"
+            @click="clearFilters"
+          >
+            {{ t('files.filters.clear') }}
+          </v-btn>
+          <span v-if="hasFileFilters(filters)" class="text-caption text-medium-emphasis">
+            {{ t('files.filters.matching', { n: filteredFiles.length }) }}
+          </span>
+        </div>
+      </v-card-text>
+
       <!-- Folders -->
       <v-card-text class="pt-4 pb-0" data-testid="folder-bar">
         <div class="d-flex align-center flex-wrap ga-1">
@@ -195,7 +232,7 @@
           @click="deleteAllShownFiles"
         >
           <v-icon start>delete_forever</v-icon>
-          {{ t(searchQuery ? 'files.bulk.deleteAllMatching' : currentFolder ? 'files.bulk.deleteAllInFolder' : 'files.bulk.deleteAll', { n: filteredFiles.length }) }}
+          {{ t(searchQuery || hasFileFilters(filters) ? 'files.bulk.deleteAllMatching' : currentFolder ? 'files.bulk.deleteAllInFolder' : 'files.bulk.deleteAll', { n: filteredFiles.length }) }}
         </v-btn>
         <v-btn
           v-if="selectedIds.length > 0"
@@ -565,7 +602,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   FileStorageService,
@@ -589,6 +626,18 @@ import { useSnackbar } from '@/shared/snackbar.composable'
 import { formatFileSize } from '@/utils/file-size.util'
 import { formatDate, formatRelativeTime, formatDuration } from '@/utils/date-time.utils'
 import { getSlicerInfo } from '@/shared/slicer-info.util'
+import {
+  FILE_FILTER_KEYS,
+  fileFilterOptions,
+  fileFiltersFromQuery,
+  fileFiltersToQuery,
+  fileTotalGrams,
+  hasFileFilters,
+  matchesFileFilters,
+  type FileFilterKey,
+  type FileFilters
+} from '@/utils/file-filters.util'
+import { useRoute, useRouter } from 'vue-router'
 import FileDetailsDialog from './FileDetailsDialog.vue'
 import QueueFileDialog from './QueueFileDialog.vue'
 
@@ -622,10 +671,30 @@ const headers = computed(() => [
   { title: t('files.headers.type'), key: 'printerType', sortable: false },
   { title: t('files.headers.material'), key: 'material', sortable: false },
   { title: t('files.headers.temps'), key: 'temperatures', sortable: false },
-  { title: t('files.headers.plates'), key: 'plates', sortable: false },
-  { title: t('files.headers.model'), key: 'printerModel', sortable: false },
-  { title: t('files.headers.printTime'), key: 'printTime', sortable: false },
-  { title: t('files.headers.filament'), key: 'filament', sortable: false },
+  {
+    title: t('files.headers.plates'),
+    key: 'plates',
+    sortable: true,
+    value: (item: FileMetadata) => Number(item.metadata?.totalPlates ?? 1)
+  },
+  {
+    title: t('files.headers.model'),
+    key: 'printerModel',
+    sortable: true,
+    value: (item: FileMetadata) => item.metadata?.printerModel ?? ''
+  },
+  {
+    title: t('files.headers.printTime'),
+    key: 'printTime',
+    sortable: true,
+    value: (item: FileMetadata) => item.metadata?.gcodePrintTimeSeconds ?? -1
+  },
+  {
+    title: t('files.headers.filament'),
+    key: 'filament',
+    sortable: true,
+    value: (item: FileMetadata) => fileTotalGrams(item) ?? -1
+  },
   { title: t('files.headers.created'), key: 'createdAt', sortable: true },
   { title: t('files.headers.actions'), key: 'actions', sortable: false, align: 'end' as const }
 ])
@@ -643,20 +712,56 @@ const folderPaths = computed(() => allFolderPaths(filePaths.value, directories.v
 const subFolders = computed(() => childFolders(currentFolder.value, folderPaths.value, filePaths.value))
 const breadcrumbs = computed(() => folderBreadcrumbs(currentFolder.value))
 
-// Without a search only the files directly in the current folder are shown;
-// a search also looks inside its sub-folders.
+// Filters, kept in the address so they survive a reload (?material=PLA&model=U1)
+const route = useRoute()
+const router = useRouter()
+const filters = reactive<FileFilters>(fileFiltersFromQuery(route.query))
+const filterOptions = computed(() => fileFilterOptions(files.value))
+const filterItems = computed(() =>
+  Object.fromEntries(
+    FILE_FILTER_KEYS.map((key) => [
+      key,
+      // Selected values stay in the list even when no file has them any more
+      [
+        ...filterOptions.value[key],
+        ...(filters[key] as string[])
+          .filter((value) => !filterOptions.value[key].some((o) => o.value === value))
+          .map((value) => ({ value, count: 0 }))
+      ].map((option) => ({
+        value: option.value,
+        title: `${ key === 'plates' ? t(`files.filters.plates_${ option.value }`) : option.value } (${ option.count })`
+      }))
+    ])
+  ) as Record<FileFilterKey, Array<{ value: string; title: string }>>
+)
+const clearFilters = () => {
+  for (const key of FILE_FILTER_KEYS) filters[key] = []
+}
+watch(
+  () => FILE_FILTER_KEYS.map((key) => filters[key].join('\u0000')).join('|'),
+  () => {
+    selectedIds.value = []
+    router.replace({ query: fileFiltersToQuery(route.query, filters) }).catch(() => undefined)
+  }
+)
+
+// Without a search or filter only the files directly in the current folder are shown;
+// a search or filter also looks inside its sub-folders.
 const filesInView = computed(() =>
-  searchQuery.value
+  searchQuery.value || hasFileFilters(filters)
     ? files.value.filter((file) => isInFolder(folderOf(file), currentFolder.value))
     : files.value.filter((file) => folderOf(file) === currentFolder.value)
 )
 
 const filteredFiles = computed(() => {
+  const filtered = hasFileFilters(filters)
+    ? filesInView.value.filter((file) => matchesFileFilters(file, filters))
+    : filesInView.value
   if (!searchQuery.value) {
-    return filesInView.value
+    return filtered
   }
   const query = searchQuery.value.toLowerCase()
-  return filesInView.value.filter(
+  return filtered.filter(
     (file) =>
       file.fileName.toLowerCase().includes(query) ||
       file.fileHash.toLowerCase().includes(query) ||
@@ -879,8 +984,12 @@ const deleteSelectedFiles = async () => {
 const deleteAllShownFiles = async () => {
   const ids = filteredFiles.value.map((f) => f.fileStorageId)
   if (ids.length === 0) return
-  const question = searchQuery.value
-    ? t('files.bulk.confirmMatching', { n: ids.length, query: searchQuery.value })
+  // With a search or filters only what is shown is deleted, and the question says what that is
+  const matching = [searchQuery.value, ...FILE_FILTER_KEYS.flatMap((key) => filters[key] as string[])]
+    .filter(Boolean)
+    .join(', ')
+  const question = matching
+    ? t('files.bulk.confirmMatching', { n: ids.length, query: matching })
     : currentFolder.value
       ? t('files.bulk.confirmFolder', { n: ids.length, folder: currentFolder.value })
       : t('files.bulk.confirmAll', { n: ids.length })
@@ -1014,6 +1123,11 @@ const openQueueDialog = (file: FileMetadata) => {
 </script>
 
 <style scoped>
+.file-filter {
+  min-width: 170px;
+  max-width: 260px;
+}
+
 .current-folder {
   user-select: text;
   cursor: text;
