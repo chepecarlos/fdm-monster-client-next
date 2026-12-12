@@ -1346,7 +1346,8 @@
     "blocked": "No se puede imprimir mientras haya avisos de filamento (Ajustes → Filament).",
     "replenishTitle": "El reabastecimiento automático ignora el color en esta impresora",
     "replenishLine": "Filamento {n}: si se acaba la cabeza {head} puede seguir con la cabeza {others} (mismo material, otro color).",
-    "replenishHint": "Para mantener el color, desactiva \"ignorar color\" (o el reabastecimiento automático) en los ajustes de filamento de la pantalla de la impresora."
+    "replenishHint": "Para mantener el color, desactiva \"ignorar color\" (o el reabastecimiento automático) en los ajustes de filamento de la pantalla de la impresora.",
+    "printerNotReady": "La impresora no está lista ({state}). El trabajo sigue en la cola; revisa la impresora (en OctoPrint, que esté conectada) y vuelve a intentarlo."
   },
   "filamentSettings": {
     "reviewTitle": "Revisión de filamento antes de imprimir",
@@ -1377,5 +1378,28 @@
     "blockOnWarnings": "No dejar imprimir con avisos",
     "blockOnWarningsHint": "El botón Imprimir queda desactivado hasta que los filamentos coincidan.",
     "saved": "Ajustes de filamento guardados"
+  },
+  "notifications": {
+    "tooltip": "Avisos ({n} sin leer)",
+    "title": "Avisos",
+    "empty": "No hay avisos. Aquí quedan los envíos que fallan aunque no estés mirando.",
+    "markAllRead": "Marcar todo como leído",
+    "deleteAll": "Borrar todos",
+    "delete": "Borrar aviso",
+    "keptHint": "Se guardan 30 días",
+    "openQueue": "Ver cola",
+    "openJobs": "Ver trabajos",
+    "requeued": "Volvió a la cola (posición {n}).",
+    "markedFailed": "Quedó marcado como FALLIDO.",
+    "codes": {
+      "submitFailed": {
+        "title": "Falló el envío a {printerName}",
+        "detail": "{fileName}: {reason}."
+      },
+      "submitRefused": {
+        "title": "No se envió a {printerName}",
+        "detail": "{fileName}: la impresora no está lista ({state}). Sigue en la cola."
+      }
+    }
   }
 }

@@ -11,7 +11,7 @@ import TopBar from '@/components/TopBar.vue'
 import { useAuthStore } from '@/store/auth.store'
 
 // The top bar menus load printers/queues: stub them, only the language entry point matters here
-const stubs = { PrinterStatusMenu: true, QueueMenu: true, PrintJobsMenu: true, HelpOverlay: true }
+const stubs = { PrinterStatusMenu: true, QueueMenu: true, PrintJobsMenu: true, NotificationMenu: true, HelpOverlay: true }
 
 function mountTopBar(loggedIn: boolean) {
   const pinia = createPinia()

@@ -14,6 +14,7 @@ export class ServerApi {
   static readonly printJobsSearchRoute = `${ServerApi.printJobsRoute}/search`
   static readonly printJobsSearchPagedRoute = `${ServerApi.printJobsRoute}/search-paged`
   static readonly printQueueRoute = `${ServerApi.base}/print-queue`
+  static readonly notificationsRoute = `${ServerApi.base}/notifications`
   static readonly printerRemoteFilesRoute = `${ServerApi.base}/printer-files`
   static readonly printerTagRoute = `${ServerApi.base}/printer-tag`
   static readonly createTagRoute = `${ServerApi.base}/printer-tag`

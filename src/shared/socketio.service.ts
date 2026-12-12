@@ -12,10 +12,14 @@ import { reactive } from "vue";
 import { useEventBus } from "@vueuse/core";
 import { useDebugSocketStore } from "@/store/debug-socket.store";
 import { useOverlayStore } from "@/store/overlay.store";
+import { useNotificationsStore } from "@/store/notifications.store";
+import { notificationText } from "@/shared/notification-text.util";
 
 enum IO_MESSAGES {
   Update = "update",
   TestPrinterState = "test-printer-state",
+  Notification = "notification",
+  NotificationsChanged = "notifications-changed",
 }
 
 let appSocketIO: Socket | null = null;
@@ -36,6 +40,7 @@ export class SocketIoService {
   private readonly appLoaderStore = useOverlayStore();
   private readonly snackbar = useSnackbar();
   private readonly authStore = useAuthStore();
+  private readonly notificationsStore = useNotificationsStore();
 
   socketState() {
     if (!appSocketIO) {
@@ -232,6 +237,18 @@ export class SocketIoService {
 
     // Register legacy update handler
     appSocketIO.on(IO_MESSAGES.Update, (data) => this.onMessage(data));
+
+    // Notification center: new notifications, and changes made in another browser
+    appSocketIO.on(IO_MESSAGES.Notification, (data) => {
+      this.notificationsStore.received(data);
+      if (data?.level === "error") {
+        const text = notificationText(data);
+        this.snackbar.error(text.title, text.detail);
+      }
+    });
+    appSocketIO.on(IO_MESSAGES.NotificationsChanged, () => {
+      this.notificationsStore.load().catch(() => undefined);
+    });
 
     // Register test printer state handler
     appSocketIO.on(IO_MESSAGES.TestPrinterState, (data) => {

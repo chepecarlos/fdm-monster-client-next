@@ -36,6 +36,9 @@ export function useQueueSubmit() {
     try {
       await PrintQueueService.submitToPrinter(jobId, printerId, filamentMap ?? undefined)
     } catch (error: any) {
+      if (error?.response?.status === 409 && error.response.data?.code === 'printerNotReady') {
+        throw new Error(i18n.global.t('filamentMap.printerNotReady', { state: error.response.data.state }))
+      }
       if (error?.response?.status === 409) throw new Error(i18n.global.t('filamentMap.printerBusy'))
       if (isNotSliced(error)) throw new Error(i18n.global.t('filamentMap.notSliced'))
       throw error

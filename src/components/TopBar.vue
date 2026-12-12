@@ -30,6 +30,8 @@
 
     <PrintJobsMenu />
 
+    <NotificationMenu />
+
     <v-menu
       v-if="authStore.hasAuthToken && !authStore.isLoginExpired"
       :close-on-content-click="false"
@@ -141,6 +143,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useIntervalFn } from '@vueuse/core'
 import PrinterStatusMenu from '@/components/Generic/PrinterStatusMenu.vue'
 import QueueMenu from '@/components/Generic/QueueMenu.vue'
+import NotificationMenu from '@/components/Generic/NotificationMenu.vue'
 import PrintJobsMenu from '@/components/Generic/PrintJobsMenu.vue'
 import { useAuthStore } from '@/store/auth.store'
 import { useProfileStore } from '@/store/profile.store'

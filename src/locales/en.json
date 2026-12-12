@@ -1346,7 +1346,8 @@
     "blocked": "Printing is blocked while there are filament warnings (Settings → Filament).",
     "replenishTitle": "Auto replenish ignores the color on this printer",
     "replenishLine": "Filament {n}: if tool head {head} runs out it may continue with tool head {others} (same material, another color).",
-    "replenishHint": "To keep the color, turn off \"ignore color\" (or auto replenish) in the filament settings on the printer screen."
+    "replenishHint": "To keep the color, turn off \"ignore color\" (or auto replenish) in the filament settings on the printer screen.",
+    "printerNotReady": "The printer is not ready ({state}). The job stays in the queue; check the printer (for OctoPrint, that it is connected) and try again."
   },
   "filamentSettings": {
     "reviewTitle": "Filament check before printing",
@@ -1377,5 +1378,28 @@
     "blockOnWarnings": "Do not allow printing with warnings",
     "blockOnWarningsHint": "The Print button stays disabled until the filaments match.",
     "saved": "Filament settings saved"
+  },
+  "notifications": {
+    "tooltip": "Notifications ({n} unread)",
+    "title": "Notifications",
+    "empty": "No notifications. Failed submissions show up here, even when nobody is looking.",
+    "markAllRead": "Mark all as read",
+    "deleteAll": "Delete all",
+    "delete": "Delete notification",
+    "keptHint": "Kept for 30 days",
+    "openQueue": "Open queue",
+    "openJobs": "Open jobs",
+    "requeued": "It is back in the queue (position {n}).",
+    "markedFailed": "It was marked FAILED.",
+    "codes": {
+      "submitFailed": {
+        "title": "Submission to {printerName} failed",
+        "detail": "{fileName}: {reason}."
+      },
+      "submitRefused": {
+        "title": "Not sent to {printerName}",
+        "detail": "{fileName}: the printer is not ready ({state}). It stays in the queue."
+      }
+    }
   }
 }

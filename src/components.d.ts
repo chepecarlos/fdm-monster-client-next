@@ -61,6 +61,7 @@ declare module 'vue' {
     ManageTagsDialog: typeof import('./components/Generic/Dialogs/ManageTagsDialog.vue')['default']
     NavigationBar: typeof import('./components/NavigationBar.vue')['default']
     NotFoundView: typeof import('./components/NotFound/NotFoundView.vue')['default']
+    NotificationMenu: typeof import('./components/Generic/NotificationMenu.vue')['default']
     OctoFarmImportDialog: typeof import('./components/Generic/Dialogs/OctoFarmImportDialog.vue')['default']
     PermissionDenied: typeof import('./components/Login/PermissionDenied.vue')['default']
     PrinterChecksPanel: typeof import('./components/Generic/Dialogs/PrinterChecksPanel.vue')['default']
