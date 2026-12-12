@@ -1036,11 +1036,6 @@ const openQueueDialog = (file: FileMetadata) => {
   }
 }
 
-.file-name {
-  overflow-wrap: anywhere;
-  user-select: text;
-}
-
 .drop-overlay {
   position: fixed;
   inset: 0;

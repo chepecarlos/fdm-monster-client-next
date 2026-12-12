@@ -1,6 +1,6 @@
 <template>
   <div class="py-2">
-    <div class="text-body-2 font-weight-medium file-name">
+    <div class="text-body-2 font-weight-medium stored-file-name">
       {{ file.metadata?._originalFileName || file.fileName }}
     </div>
     <div class="d-flex flex-wrap align-center ga-1 text-caption text-medium-emphasis mt-1">
@@ -64,7 +64,7 @@ const { t } = useI18n()
 </script>
 
 <style scoped>
-.file-name {
+.stored-file-name {
   overflow-wrap: anywhere;
   user-select: text;
 }
