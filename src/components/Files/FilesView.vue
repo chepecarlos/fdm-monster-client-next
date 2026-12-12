@@ -102,7 +102,7 @@
       </v-card-title>
 
       <!-- Folders -->
-      <v-card-text class="pb-0" data-testid="folder-bar">
+      <v-card-text class="pt-4 pb-0" data-testid="folder-bar">
         <div class="d-flex align-center flex-wrap ga-1">
           <v-icon size="small" class="mr-1">folder_open</v-icon>
           <template v-for="(crumb, idx) in breadcrumbs" :key="crumb.path">
@@ -118,20 +118,22 @@
             </v-btn>
           </template>
           <v-spacer />
-          <v-btn size="small" variant="tonal" data-testid="folder-create" @click="createFolder">
-            <v-icon start>create_new_folder</v-icon>
-            {{ t('files.folders.new') }}
-          </v-btn>
-          <template v-if="currentFolder">
-            <v-btn size="small" variant="text" data-testid="folder-rename" @click="renameCurrentFolder">
-              <v-icon start>drive_file_rename_outline</v-icon>
-              {{ t('files.folders.rename') }}
+          <div class="d-flex flex-wrap ga-3">
+            <v-btn size="small" variant="tonal" data-testid="folder-create" @click="createFolder">
+              <v-icon start>create_new_folder</v-icon>
+              {{ t('files.folders.new') }}
             </v-btn>
-            <v-btn size="small" variant="text" color="error" data-testid="folder-delete" @click="deleteCurrentFolder">
-              <v-icon start>folder_delete</v-icon>
-              {{ t('files.folders.delete') }}
-            </v-btn>
-          </template>
+            <template v-if="currentFolder">
+              <v-btn size="small" variant="tonal" data-testid="folder-rename" @click="renameCurrentFolder">
+                <v-icon start>drive_file_rename_outline</v-icon>
+                {{ t('files.folders.rename') }}
+              </v-btn>
+              <v-btn size="small" variant="tonal" color="error" data-testid="folder-delete" @click="deleteCurrentFolder">
+                <v-icon start>folder_delete</v-icon>
+                {{ t('files.folders.delete') }}
+              </v-btn>
+            </template>
+          </div>
         </div>
         <div v-if="subFolders.length > 0" class="d-flex flex-wrap ga-2 mt-2">
           <v-chip
