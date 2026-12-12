@@ -183,8 +183,7 @@
       "analyze": "Trigger analysis",
       "viewDetails": "View details",
       "delete": "Delete file",
-      "download": "Download file",
-      "queueShort": "Queue"
+      "download": "Download file"
     },
     "confirmDelete": "Delete file \"{name}\"? This cannot be undone.",
     "deleted": "File deleted successfully",

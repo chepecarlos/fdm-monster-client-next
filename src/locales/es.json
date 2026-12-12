@@ -183,8 +183,7 @@
       "analyze": "Analizar archivo",
       "viewDetails": "Ver detalles",
       "delete": "Borrar archivo",
-      "download": "Descargar archivo",
-      "queueShort": "Encolar"
+      "download": "Descargar archivo"
     },
     "confirmDelete": "¿Borrar el archivo \"{name}\"? No se puede deshacer.",
     "deleted": "Archivo borrado",

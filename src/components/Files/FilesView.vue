@@ -396,15 +396,17 @@
         <template #item.actions="{ item }">
           <div class="d-flex align-center justify-end ga-1">
             <v-btn
+              icon
               size="small"
               variant="tonal"
               color="primary"
               :disabled="item.fileFormat === '3mf' && item.metadata?.hasGcode === false"
+              :aria-label="t('files.actions.addToQueue')"
               data-testid="file-queue"
               @click="openQueueDialog(item)"
             >
-              <v-icon start>add_to_queue</v-icon>
-              {{ t('files.actions.queueShort') }}
+              <v-icon>add_to_queue</v-icon>
+              <v-tooltip activator="parent" location="top">{{ t('files.actions.addToQueue') }}</v-tooltip>
             </v-btn>
             <v-menu location="bottom end">
               <template #activator="{ props }">
@@ -550,7 +552,7 @@ const headers = computed(() => [
   { title: t('files.headers.file'), key: 'fileName', sortable: false },
   { title: t('files.headers.filament'), key: 'material', sortable: false, width: '170px' },
   { title: t('files.headers.print'), key: 'printTime', sortable: false, width: '200px' },
-  { title: t('files.headers.actions'), key: 'actions', sortable: false, align: 'end' as const, width: '150px' }
+  { title: t('files.headers.actions'), key: 'actions', sortable: false, align: 'end' as const, width: '110px' }
 ])
 
 const totalCount = computed(() => files.value.length)
