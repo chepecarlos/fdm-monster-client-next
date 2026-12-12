@@ -107,11 +107,19 @@
           <v-icon size="small" class="mr-1">folder_open</v-icon>
           <template v-for="(crumb, idx) in breadcrumbs" :key="crumb.path">
             <span v-if="idx > 0" class="text-medium-emphasis">/</span>
+            <!-- The current folder is plain text, so its name can be selected and copied -->
+            <span
+              v-if="crumb.path === currentFolder"
+              class="px-1 text-body-2 font-weight-medium current-folder"
+              data-testid="folder-current"
+            >
+              {{ crumb.name }}
+            </span>
             <v-btn
+              v-else
               size="small"
               variant="text"
               class="px-1 text-none"
-              :disabled="crumb.path === currentFolder"
               @click="openFolder(crumb.path)"
             >
               {{ crumb.name }}
@@ -1006,6 +1014,11 @@ const openQueueDialog = (file: FileMetadata) => {
 </script>
 
 <style scoped>
+.current-folder {
+  user-select: text;
+  cursor: text;
+}
+
 .files-table {
   background-color: transparent;
 }
