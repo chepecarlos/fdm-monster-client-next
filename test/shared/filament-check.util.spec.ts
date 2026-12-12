@@ -6,6 +6,7 @@ import {
   defaultFilamentSettings,
   filamentCheckRows,
   needsFilamentReview,
+  replenishRisks,
   sameMaterial,
   suggestedHeads
 } from '@/shared/filament-check.util'
@@ -113,3 +114,34 @@ describe('filament settings', () => {
     expect(needsFilamentReview(ok, false, { ...s, reviewMode: 'never' })).toBe(true)
   })
 })
+
+describe('U1 auto replenish', () => {
+  // Gyokuyou when GachaPop was sent: white PLA in tool head 4, blue and black PLA, light blue PETG
+  const gyokuyou = {
+    supported: true as const,
+    mode: 'remap' as const,
+    machineType: 'Snapmaker U1',
+    loaded: [
+      { head: 0, loaded: true, type: 'PLA', color: '#003776', vendor: 'Generic' },
+      { head: 1, loaded: true, type: 'PLA', color: '#000000', vendor: 'Generic' },
+      { head: 2, loaded: true, type: 'PETG', color: '#8BD5EE', vendor: 'Generic' },
+      { head: 3, loaded: true, type: 'PLA', color: '#FFFFFF', vendor: 'Generic' }
+    ],
+    required: [{ tool: 1, color: '#FFFFFF', type: 'PLA', grams: 300 }],
+    suggested: [{ tool: 1, head: 3 }],
+    autoReplenish: { enabled: true, ignoreColor: true }
+  }
+
+  it('warns when a tool head running out may continue with another color', () => {
+    expect(replenishRisks(gyokuyou, { 1: 3 })).toEqual([{ tool: 1, head: 3, others: [0, 1] }])
+  })
+
+  it('does not warn when the color is kept, replenish is off or the colors are the same', () => {
+    expect(replenishRisks({ ...gyokuyou, autoReplenish: { enabled: true, ignoreColor: false } }, { 1: 3 })).toEqual([])
+    expect(replenishRisks({ ...gyokuyou, autoReplenish: { enabled: false, ignoreColor: true } }, { 1: 3 })).toEqual([])
+    expect(replenishRisks({ ...gyokuyou, autoReplenish: null }, { 1: 3 })).toEqual([])
+    // The light blue PETG head has no other PETG to continue with
+    expect(replenishRisks({ ...gyokuyou, required: [{ tool: 1, color: '#8BD5EE', type: 'PETG', grams: 5 }] }, { 1: 2 })).toEqual([])
+  })
+})
+

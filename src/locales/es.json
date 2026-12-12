@@ -1341,7 +1341,10 @@
     "notEnough": "Necesita {needed} g, solo quedan {remaining} g",
     "allGood": "Todos los filamentos coinciden con el carrete seleccionado.",
     "remaining": "Quedan {grams} g",
-    "blocked": "No se puede imprimir mientras haya avisos de filamento (Ajustes → Filament)."
+    "blocked": "No se puede imprimir mientras haya avisos de filamento (Ajustes → Filament).",
+    "replenishTitle": "El reabastecimiento automático ignora el color en esta impresora",
+    "replenishLine": "Filamento {n}: si se acaba la cabeza {head} puede seguir con la cabeza {others} (mismo material, otro color).",
+    "replenishHint": "Para mantener el color, desactiva \"ignorar color\" (o el reabastecimiento automático) en los ajustes de filamento de la pantalla de la impresora."
   },
   "filamentSettings": {
     "reviewTitle": "Revisión de filamento antes de imprimir",

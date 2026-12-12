@@ -1341,7 +1341,10 @@
     "notEnough": "Needs {needed} g, only {remaining} g left",
     "allGood": "Every filament matches the selected spool.",
     "remaining": "{grams} g left",
-    "blocked": "Printing is blocked while there are filament warnings (Settings → Filament)."
+    "blocked": "Printing is blocked while there are filament warnings (Settings → Filament).",
+    "replenishTitle": "Auto replenish ignores the color on this printer",
+    "replenishLine": "Filament {n}: if tool head {head} runs out it may continue with tool head {others} (same material, another color).",
+    "replenishHint": "To keep the color, turn off \"ignore color\" (or auto replenish) in the filament settings on the printer screen."
   },
   "filamentSettings": {
     "reviewTitle": "Filament check before printing",

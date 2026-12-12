@@ -157,3 +157,46 @@ export function needsFilamentReview(rows: FilamentCheckRow[], headsChosen: boole
   if (!hasWarnings) return false
   return settings.reviewMode === 'warnings' || settings.blockOnWarnings
 }
+
+export interface ReplenishRisk {
+  /** Filament of the file (0-based) */
+  tool: number
+  /** The chosen tool head (0-based) */
+  head: number
+  /** Other loaded tool heads (0-based) of the same type but another color the printer may continue with */
+  others: number[]
+}
+
+/**
+ * Snapmaker U1 with auto replenish ignoring the color: when a chosen tool head runs out the firmware continues
+ * with another loaded head of the same filament type, whatever its color. Lists the filaments where that would
+ * change the color.
+ */
+export function replenishRisks(
+  mapping: SupportedFilamentMapping,
+  selectedHeads: Record<number, number | null | undefined>,
+  colorTolerance = SAME_COLOR_DISTANCE
+): ReplenishRisk[] {
+  const replenish = mapping.autoReplenish
+  if (mapping.mode === 'check' || !replenish?.enabled || !replenish.ignoreColor) return []
+
+  const risks: ReplenishRisk[] = []
+  for (const slot of mapping.required) {
+    const headIndex = selectedHeads[slot.tool]
+    const head = mapping.loaded.find((h) => h.head === headIndex)
+    const type = head?.type?.toUpperCase()
+    if (!head?.loaded || !type) continue
+    // The firmware compares the filament type as it is reported, not the color
+    const others = mapping.loaded
+      .filter(
+        (other) =>
+          other.loaded &&
+          other.head !== head.head &&
+          other.type?.toUpperCase() === type &&
+          colorDistance(other.color, head.color) > colorTolerance
+      )
+      .map((other) => other.head)
+    if (others.length) risks.push({ tool: slot.tool, head: head.head, others })
+  }
+  return risks
+}

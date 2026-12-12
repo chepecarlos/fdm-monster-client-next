@@ -63,6 +63,8 @@ export type FilamentMappingDto =
       loaded: LoadedFilament[]
       required: FilamentSlot[]
       suggested: { tool: number; head: number | null }[]
+      /** U1 firmware runout handling: it may continue with another tool head of the same filament type */
+      autoReplenish?: { enabled: boolean; ignoreColor: boolean } | null
     }
 
 export interface FilamentMapStartOptions {

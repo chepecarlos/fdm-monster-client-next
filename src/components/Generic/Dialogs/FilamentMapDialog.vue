@@ -114,6 +114,20 @@
           </div>
         </div>
 
+        <v-alert
+          v-if="replenishWarnings.length"
+          type="warning"
+          variant="tonal"
+          density="compact"
+          class="mb-3"
+          icon="swap_horiz"
+          data-testid="filament-map-replenish"
+        >
+          <div class="text-body-2 font-weight-medium">{{ t('filamentMap.replenishTitle') }}</div>
+          <div v-for="line in replenishWarnings" :key="line" class="text-body-2">{{ line }}</div>
+          <div class="text-caption mt-1">{{ t('filamentMap.replenishHint') }}</div>
+        </v-alert>
+
         <v-divider v-if="!isCheck" class="my-3" />
 
         <div v-if="!isCheck" class="d-flex flex-wrap ga-4">
@@ -152,6 +166,7 @@ import {
   allHeadsChosen,
   defaultStartFlags,
   filamentCheckRows,
+  replenishRisks,
   suggestedHeads,
   type FilamentCheckWarning
 } from '@/shared/filament-check.util'
@@ -208,6 +223,16 @@ const rows = computed(() => {
     ...row,
     warnings: row.warnings.map(checkWarningText)
   }))
+})
+
+// U1 auto replenish ignoring the color: a head that runs out may continue with another color
+const replenishWarnings = computed(() => {
+  const mapping = context.value?.mapping
+  if (!mapping) return []
+  const heads = (list: number[]) => list.map((h) => h + 1).join(', ')
+  return replenishRisks(mapping, selectedHeads.value, settingsStore.filamentSettings.colorTolerance).map((risk) =>
+    t('filamentMap.replenishLine', { n: risk.tool + 1, head: risk.head + 1, others: heads(risk.others) })
+  )
 })
 
 const allGood = computed(() => rows.value.length > 0 && rows.value.every((row) => !row.warnings.length))
