@@ -787,7 +787,7 @@
           <p class="text-body-1 mb-3">
             {{ t('jobs.addToQueueHint') }}
           </p>
-          <v-alert type="info" density="compact" class="mb-3">
+          <v-alert type="info" density="compact" class="mb-6">
             <strong>{{ t('jobs.job') }}:</strong> {{ jobToQueue?.fileName }}
           </v-alert>
 
@@ -926,7 +926,7 @@
           <p class="text-body-1 mb-2">
             {{ t('jobs.submitHint') }}
           </p>
-          <v-alert type="info" density="compact" class="mb-2">
+          <v-alert type="info" density="compact" class="mb-6">
             <strong>{{ t('jobs.job') }}:</strong> {{ jobToSubmit?.fileName }}
           </v-alert>
 
@@ -948,7 +948,7 @@
             color="primary"
             density="compact"
             hide-details
-            class="mt-2"
+            class="mt-3"
             :label="t('jobs.showAllPrinters')"
           />
         </v-card-text>
