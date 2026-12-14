@@ -844,6 +844,7 @@
         "queued": "Queued",
         "waitsForSend": "Waits for you to send it",
         "paused": "Paused",
+        "offline": "Offline",
         "night": "Night",
         "nightIdle": "Idle at night",
         "estimated": "approximate time"
@@ -855,6 +856,7 @@
         "printing": "Printing · {progress} %",
         "paused": "Paused",
         "position": "Position {position} in the queue",
+        "positionOffline": "Offline · position {position} in the queue (times are not real until it is back)",
         "starts": "Would start",
         "ends": "Ends",
         "duration": "Duration",

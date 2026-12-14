@@ -844,6 +844,7 @@
         "queued": "En cola",
         "waitsForSend": "Espera que lo envíes",
         "paused": "Pausada",
+        "offline": "Sin conexión",
         "night": "Noche",
         "nightIdle": "Libre de noche",
         "estimated": "tiempo aproximado"
@@ -855,6 +856,7 @@
         "printing": "Imprimiendo · {progress} %",
         "paused": "Pausada",
         "position": "Posición {position} en la cola",
+        "positionOffline": "Sin conexión · posición {position} en la cola (la hora no es real hasta que vuelva)",
         "starts": "Empezaría",
         "ends": "Termina",
         "duration": "Duración",

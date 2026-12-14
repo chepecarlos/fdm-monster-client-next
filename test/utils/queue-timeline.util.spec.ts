@@ -47,9 +47,17 @@ describe('queue timeline', () => {
     expect(plan.idleNightMinutes).toBe(8 * 60)
   })
 
-  it('cannot plan an offline printer', () => {
+  it('shows the queue of an offline printer from now, without a time it gets free', () => {
     const plan = planPrinter(at(14, 14), { kind: 'offline' }, [job(0, 30)], { countNight: true, night, until: at(15, 14) })
     expect(plan.freeAt).toBeNull()
+    expect(plan.idleNightMinutes).toBe(0)
+    expect(plan.blocks).toEqual([
+      expect.objectContaining({ kind: 'queued', start: at(14, 14), end: at(14, 14, 30), offline: true, waitsForSend: false })
+    ])
+  })
+
+  it('marks an offline printer without queue as offline', () => {
+    const plan = planPrinter(at(14, 14), { kind: 'offline' }, [], { countNight: true, night, until: at(15, 14) })
     expect(plan.blocks).toEqual([{ kind: 'offline', start: at(14, 14), end: at(15, 14) }])
   })
 

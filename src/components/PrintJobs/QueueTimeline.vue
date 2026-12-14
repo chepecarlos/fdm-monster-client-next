@@ -136,6 +136,7 @@
         <span><i class="lg queued"/>{{ t('jobs.timeline.legend.queued') }}</span>
         <span><i class="lg wait"/>{{ t('jobs.timeline.legend.waitsForSend') }}</span>
         <span><i class="lg paused"/>{{ t('jobs.timeline.legend.paused') }}</span>
+        <span><i class="lg offline"/>{{ t('jobs.timeline.legend.offline') }}</span>
         <span><i class="lg night"/>{{ t('jobs.timeline.legend.night') }}</span>
         <span><i class="lg gap"/>{{ t('jobs.timeline.legend.nightIdle') }}</span>
         <span>~ {{ t('jobs.timeline.legend.estimated') }}</span>
@@ -459,7 +460,7 @@ function minuteLabel(minute: number) {
 const approx = (block: TimelineBlock) => ('estimated' in block && block.estimated ? '~' : '')
 
 function blockClass(block: TimelineBlock) {
-  if (block.kind === 'queued') return { queued: true, wait: block.waitsForSend }
+  if (block.kind === 'queued') return { queued: true, wait: block.waitsForSend, 'queued-offline': block.offline }
   if (block.kind === 'night-gap') return { gap: true }
   return { [block.kind]: true }
 }
@@ -492,7 +493,7 @@ const selected = computed(() => {
   const before = row.blocks[index - 1]
   const state =
     block.kind === 'queued'
-      ? t('jobs.timeline.detail.position', { position: block.position })
+      ? t(block.offline ? 'jobs.timeline.detail.positionOffline' : 'jobs.timeline.detail.position', { position: block.position })
       : block.kind === 'paused'
         ? t('jobs.timeline.detail.paused')
         : t('jobs.timeline.detail.printing', { progress: Math.round(block.progress ?? 0) })
@@ -772,6 +773,11 @@ async function saveNight() {
   background: rgba(var(--v-theme-primary), 0.16);
   border-color: rgb(var(--v-theme-primary));
 }
+.tl-block.queued.queued-offline {
+  opacity: 0.6;
+  background: rgba(var(--v-theme-error), 0.08);
+  border: 1px dashed rgb(var(--v-theme-error));
+}
 .tl-block.queued.wait {
   border-style: dashed;
 }
@@ -817,6 +823,7 @@ button.tl-block[aria-pressed='true'] {
 .lg.queued { background: rgba(var(--v-theme-primary), 0.16); border-color: rgb(var(--v-theme-primary)); }
 .lg.wait { border: 1px dashed rgb(var(--v-theme-primary)); }
 .lg.paused { background: rgba(var(--v-theme-warning), 0.3); border-color: rgb(var(--v-theme-warning)); }
+.lg.offline { background: rgba(var(--v-theme-error), 0.08); border: 1px dashed rgb(var(--v-theme-error)); }
 .lg.night { background: var(--tl-night); }
 .lg.gap { border: 1px dashed var(--tl-night-line); }
 
