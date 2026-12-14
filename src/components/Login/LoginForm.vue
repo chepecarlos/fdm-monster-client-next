@@ -208,9 +208,8 @@ async function routeToRedirect() {
     return
   } else {
     console.debug('[LoginForm] Redirecting to ', routePath)
-    await router.push({
-      path: routePath as string
-    })
+    // A string keeps the query of the page (e.g. /jobs?tab=queue); { path } would drop it
+    await router.push(routePath as string)
     return
   }
 }
