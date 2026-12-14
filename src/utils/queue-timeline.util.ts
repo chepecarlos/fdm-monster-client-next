@@ -43,6 +43,8 @@ export type TimelineBlock =
       /** The first job of an idle printer: it starts as soon as someone sends it */
       waitsForSend: boolean
       estimated: boolean
+      /** The printer does not respond: drawn from now, but it cannot really start */
+      offline: boolean
     }
   /** Idle time at night: between two jobs (waiting for the morning) or after the last one ("tail") */
   | { kind: 'night-gap'; start: number; end: number; tail: boolean; nightStart: number }
@@ -98,7 +100,8 @@ export function planPrinter(
 ): PrinterPlan {
   const { countNight, night, until } = options
   const blocks: TimelineBlock[] = []
-  if (printerNow.kind === 'offline') {
+  const offline = printerNow.kind === 'offline'
+  if (offline && !queue.length) {
     return { blocks: [{ kind: 'offline', start: now, end: until }], freeAt: null, idleNightMinutes: 0 }
   }
 
@@ -129,7 +132,7 @@ export function planPrinter(
     if (countNight && isNight(start, night)) {
       const wake = nightEndAfter(start, night)
       blocks.push({ kind: 'night-gap', start, end: wake, tail: false, nightStart: start })
-      idleNightMinutes += nightOverlap(start, wake)
+      if (!offline) idleNightMinutes += nightOverlap(start, wake)
       start = wake
     }
     const end = start + (job.minutes ?? UNKNOWN_JOB_MINUTES) * MINUTE
@@ -140,10 +143,14 @@ export function planPrinter(
       job,
       position: index + 1,
       waitsForSend: index === 0 && printerNow.kind === 'idle',
-      estimated: job.minutes === null
+      estimated: job.minutes === null,
+      offline
     })
     t = end
   })
+
+  // An offline printer shows what it has queued, but when it gets free is unknown
+  if (offline) return { blocks, freeAt: null, idleNightMinutes }
 
   if (countNight && night.startMinute !== night.endMinute) {
     const nightStart = nightStartFrom(t, night)
