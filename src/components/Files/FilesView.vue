@@ -435,6 +435,7 @@ import {
   type FileFilters
 } from '@/utils/file-filters.util'
 import { useRoute, useRouter } from 'vue-router'
+import { RouteNames } from '@/router/route-names'
 import FileDetailsDialog from './FileDetailsDialog.vue'
 import QueueFileDialog from './QueueFileDialog.vue'
 
@@ -477,7 +478,6 @@ const headers = computed(() => [
 const totalCount = computed(() => files.value.length)
 
 const directories = ref<VirtualDirectory[]>([])
-const currentFolder = ref(ROOT_FOLDER)
 const moveDialog = ref(false)
 const moveTarget = ref<string | null>(null)
 const moving = ref(false)
@@ -491,6 +491,22 @@ const breadcrumbs = computed(() => folderBreadcrumbs(currentFolder.value))
 const route = useRoute()
 const router = useRouter()
 const filters = reactive<FileFilters>(fileFiltersFromQuery(route.query))
+
+// Current folder, kept in the address so a reload stays in it (?folder=Lamps/Avenger); back goes to the previous one
+const folderFromQuery = () => (typeof route.query.folder === 'string' ? route.query.folder : ROOT_FOLDER)
+const currentFolder = ref(folderFromQuery())
+watch(currentFolder, (folder) => {
+  if (folderFromQuery() === folder) return
+  const query = { ...route.query }
+  if (folder) query.folder = folder
+  else delete query.folder
+  router.push({ query }).catch(() => undefined)
+})
+watch(() => route.query.folder, () => {
+  if (route.name !== RouteNames.Files) return
+  currentFolder.value = folderFromQuery()
+  selectedIds.value = []
+})
 const filterOptions = computed(() => fileFilterOptions(files.value))
 const filterItems = computed(() =>
   Object.fromEntries(

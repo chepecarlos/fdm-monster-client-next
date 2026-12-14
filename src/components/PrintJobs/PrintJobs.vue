@@ -25,12 +25,16 @@
             {{ t('jobs.tabQueue') }}
             <v-badge v-if="queueCount > 0" :content="queueCount" color="primary" inline class="ml-1"/>
           </v-btn>
+          <v-btn value="timeline" size="small">
+            <v-icon start size="small">view_timeline</v-icon>
+            {{ t('jobs.tabTimeline') }}
+          </v-btn>
         </v-btn-toggle>
 
         <v-btn
           color="primary"
-          @click="activeTab === 'jobs' ? loadPrintJobs() : loadQueue()"
-          :loading="activeTab === 'jobs' ? loading : loadingQueue"
+          @click="refresh"
+          :loading="activeTab === 'jobs' ? loading : activeTab === 'queue' ? loadingQueue : false"
           variant="elevated"
           size="small"
         >
@@ -38,7 +42,7 @@
         </v-btn>
       </v-card-title>
 
-      <v-card-text class="py-3">
+      <v-card-text v-if="activeTab !== 'timeline'" class="py-3">
         <v-row dense>
           <v-col cols="12" md="6">
             <v-autocomplete
@@ -208,8 +212,11 @@
       </v-card-text>
     </v-card>
 
+    <!-- Timeline of the queue: what every printer does in the next hours -->
+    <QueueTimeline v-if="activeTab === 'timeline'" ref="timelineRef" @show-queue="activeTab = 'queue'"/>
+
     <!-- Results Section - Unified Table -->
-    <v-card elevation="1">
+    <v-card v-else elevation="1">
       <v-card-title class="d-flex align-center py-2">
         <v-icon class="mr-2" color="primary" size="small">{{ activeTab === 'jobs' ? 'list_alt' : 'queue' }}</v-icon>
         <span class="text-subtitle-1">{{ activeTab === 'jobs' ? t('jobs.results') : t('jobs.tabQueue') }}</span>
@@ -995,6 +1002,7 @@ import { usePrinterFilters } from '@/shared/printer-filter.composable'
 import { interpretStates, translatePrinterState } from '@/shared/printer-state.constants'
 import { translateJobStatus } from '@/shared/job-status.i18n'
 import PrinterTagFilter from '@/components/Generic/Filters/PrinterTagFilter.vue'
+import QueueTimeline from '@/components/PrintJobs/QueueTimeline.vue'
 import PrinterTypeFilter from '@/components/Generic/Filters/PrinterTypeFilter.vue'
 import { useSnackbar } from '@/shared/snackbar.composable'
 import FilamentColorDots from '@/components/Generic/Filament/FilamentColorDots.vue'
@@ -1009,9 +1017,18 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
-// Tab state (?tab=queue opens the queue, e.g. from the queue menu)
-const tabFromRoute = () => (route.query.tab === 'queue' ? 'queue' : 'jobs')
-const activeTab = ref(tabFromRoute())
+// Tab state (?tab=queue opens the queue, e.g. from the queue menu; ?tab=timeline the timeline)
+type JobsTab = 'jobs' | 'queue' | 'timeline'
+const tabFromRoute = (): JobsTab =>
+  route.query.tab === 'queue' || route.query.tab === 'timeline' ? route.query.tab : 'jobs'
+const activeTab = ref<JobsTab>(tabFromRoute())
+const timelineRef = ref<InstanceType<typeof QueueTimeline> | null>(null)
+
+const refresh = () => {
+  if (activeTab.value === 'jobs') return loadPrintJobs()
+  if (activeTab.value === 'queue') return loadQueue()
+  return timelineRef.value?.reload()
+}
 
 watch(() => route.query.tab, () => {
   activeTab.value = tabFromRoute()
@@ -1024,7 +1041,7 @@ watch(activeTab, (newTab) => {
   }
   // Keep the tab in the address, so reloading the page stays on the queue
   if (tabFromRoute() !== newTab) {
-    router.replace({ query: { ...route.query, tab: newTab === 'queue' ? 'queue' : undefined } })
+    router.replace({ query: { ...route.query, tab: newTab === 'jobs' ? undefined : newTab } })
   }
 })
 
