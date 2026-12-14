@@ -258,8 +258,14 @@ const until = computed(() => now.value + rangeHours.value * HOUR)
 
 async function loadQueue() {
   try {
-    const response = await PrintQueueService.getGlobalQueue(1, 1000)
-    queue.value = response.items.map((item) => ({
+    // The server pages the queue (200 at most per page)
+    const items = []
+    for (let page = 1; ; page++) {
+      const response = await PrintQueueService.getGlobalQueue(page, 200)
+      items.push(...response.items)
+      if (page >= response.totalPages) break
+    }
+    queue.value = items.map((item) => ({
       printerId: item.printerId,
       jobId: item.jobId,
       fileName: item.fileName,
