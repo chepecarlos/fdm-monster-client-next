@@ -346,6 +346,7 @@
       "files": "Archivos",
       "viewJobs": "Ver trabajos de la impresora",
       "noFile": "Sin archivo",
+      "uploading": "Subiendo",
       "moveAndHome": "Mover y llevar a home",
       "connectUsb": "Conectar USB (solo OctoPrint)",
       "reloadConnection": "Recargar la conexión y actualizar todos los estados",

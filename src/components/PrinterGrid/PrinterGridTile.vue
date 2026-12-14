@@ -152,7 +152,7 @@
       >
         <!-- File name -->
         <small class="file-name">
-          {{ currentPrintingFilePath ?? t('grid.tile.noFile') }}
+          {{ activeUpload?.multerFile.originalname ?? currentPrintingFilePath ?? t('grid.tile.noFile') }}
         </small>
       </div>
 
@@ -288,7 +288,8 @@
       <!-- Progress Bar -->
       <v-progress-linear
         v-if="printer"
-        :model-value="currentProgress"
+        :model-value="activeUpload ? uploadProgress : currentProgress"
+        :color="activeUpload ? 'info' : undefined"
         background-color="dark-gray"
         class="progress-bar"
         height="14"
@@ -318,6 +319,11 @@
                     small
                   >info</v-icon
                   >
+                </span>
+                <span v-else-if="activeUpload">
+                  <small class="uploading-state">
+                    {{ t('grid.tile.uploading').toUpperCase() }}
+                  </small>
                 </span>
                 <span v-else>
                   <small
@@ -356,6 +362,7 @@ import { useSettingsStore } from '@/store/settings.store'
 import { useFloorStore } from '@/store/floor.store'
 import { interpretStates, translatePrinterState } from '@/shared/printer-state.constants'
 import { usePrinterStateStore } from '@/store/printer-state.store'
+import { useTrackedUploadsStore } from '@/store/tracked-uploads.store'
 import { PrinterDto } from '@/models/printers/printer.model'
 import { useSnackbar } from '@/shared/snackbar.composable'
 import { useDialog } from '@/shared/dialog.composable'
@@ -380,6 +387,7 @@ const props = defineProps({
 
 const printerStore = usePrinterStore()
 const printerStateStore = usePrinterStateStore()
+const trackedUploadsStore = useTrackedUploadsStore()
 const floorStore = useFloorStore()
 const settingsStore = useSettingsStore()
 const controlDialog = useDialog(DialogName.PrinterControlDialog)
@@ -464,6 +472,14 @@ const currentProgress = computed(() => {
   const job = currentJob.value
   return job?.progress?.completion
 })
+
+// A file being sent to this printer, from the files page or the print queue
+const activeUpload = computed(() => {
+  if (!printerId.value) return undefined
+  return trackedUploadsStore.activeUploads.find((u) => u.printerId === printerId.value)
+})
+
+const uploadProgress = computed(() => (activeUpload.value?.progress ?? 0) * 100)
 
 const currentPrintingFilePath = computed(() => {
   if (!printerId.value) return
@@ -744,6 +760,12 @@ const selectPrinterPosition = async () => {
 
 .control-icons v-btn {
   color: #ffffff;
+}
+
+.uploading-state {
+  padding: 5px;
+  background-color: rgba(var(--v-theme-info), 0.6);
+  border-left: 5px solid rgb(var(--v-theme-info));
 }
 
 .progress-bar {

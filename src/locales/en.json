@@ -346,6 +346,7 @@
       "files": "Files",
       "viewJobs": "View Printer Jobs",
       "noFile": "No File",
+      "uploading": "Uploading",
       "moveAndHome": "Move and home printer",
       "connectUsb": "Connect USB (only for OctoPrint)",
       "reloadConnection": "Reload printer connection and refresh all states",
