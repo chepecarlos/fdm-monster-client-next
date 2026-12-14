@@ -93,6 +93,7 @@ declare module 'vue' {
     PrintJobsView: typeof import('./components/PrintJobs/PrintJobsView.vue')['default']
     QueueFileDialog: typeof import('./components/Files/QueueFileDialog.vue')['default']
     QueueMenu: typeof import('./components/Generic/QueueMenu.vue')['default']
+    QueueTimeline: typeof import('./components/PrintJobs/QueueTimeline.vue')['default']
     RefreshFilesAction: typeof import('./components/Generic/Actions/RefreshFilesAction.vue')['default']
     RegistrationForm: typeof import('./components/Login/RegistrationForm.vue')['default']
     RegistrationView: typeof import('./components/Login/RegistrationView.vue')['default']
