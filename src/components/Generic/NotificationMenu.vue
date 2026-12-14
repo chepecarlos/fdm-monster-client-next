@@ -12,7 +12,6 @@
             <v-btn
               :color="buttonColor"
               variant="tonal"
-              class="mr-2"
               data-testid="notifications-button"
               v-bind="mergeProps(props, tooltipProps)"
             >

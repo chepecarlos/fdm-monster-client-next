@@ -12,6 +12,7 @@
             <v-btn
               :color="activePrintCount ? 'success' : ''"
               variant="tonal"
+              class="mr-2"
               v-bind="mergeProps(props, tooltipProps)"
             >
               <v-icon>work</v-icon>
