@@ -6,6 +6,9 @@ export interface FrontendSettings {
   gridRows: number
   tilePreferCancelOverQuickStop: boolean
   gridNameSortDirection?: 'horizontal' | 'vertical'
+  /** Queue timeline: nobody sends queued jobs between these minutes of the day */
+  nightStartMinute?: number
+  nightEndMinute?: number
 }
 
 export interface FilamentSettings {
