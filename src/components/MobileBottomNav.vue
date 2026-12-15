@@ -17,7 +17,8 @@
         v-if="tab.badge"
         :content="tab.badge"
         color="primary"
-        floating
+        offset-x="-2"
+        offset-y="2"
       >
         <v-icon>{{ tab.icon }}</v-icon>
       </v-badge>
@@ -125,6 +126,11 @@ defineExpose({ navValue })
 </script>
 
 <style scoped>
+/* Vuetify hides what overflows the bar, which cut the queue badge above the icon */
+.mobile-bottom-nav {
+  overflow: visible;
+}
+
 .mobile-bottom-nav :deep(.v-btn) {
   min-width: 0;
   padding: 0 4px;
