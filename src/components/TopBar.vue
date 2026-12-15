@@ -5,8 +5,9 @@
       <strong>Monster</strong>
     </div>
 
+    <!-- No room for the chip on a phone: the bar color still tells the instance apart -->
     <v-chip
-      v-if="badge.chipText.value"
+      v-if="badge.chipText.value && !mobile"
       color="yellow"
       variant="elevated"
       size="small"
