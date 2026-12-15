@@ -1,4 +1,5 @@
 import { PrintQueueService } from '@/backend/print-queue.service'
+import { useInvalidateGlobalQueue } from '@/queries/global-queue.query'
 import { i18n } from '@/plugins/i18n'
 import { useDialog } from '@/shared/dialog.composable'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
@@ -25,6 +26,7 @@ export function useQueueSubmit() {
     DialogName.FilamentMapDialog
   )
   const settingsStore = useSettingsStore()
+  const invalidateGlobalQueue = useInvalidateGlobalQueue()
 
   // The server answers 400 for a 3MF project that has no sliced G-code
   function isNotSliced(error: any) {
@@ -35,6 +37,8 @@ export function useQueueSubmit() {
   async function submit(jobId: number, printerId: number, filamentMap?: FilamentMapDialogOutput['filamentMap']) {
     try {
       await PrintQueueService.submitToPrinter(jobId, printerId, filamentMap ?? undefined)
+      // The job leaves the queue: the "Queue (N)" count of the top bar must not wait for its next poll
+      invalidateGlobalQueue().catch(() => undefined)
     } catch (error: any) {
       if (error?.response?.status === 409 && error.response.data?.code === 'printerNotReady') {
         throw new Error(i18n.global.t('filamentMap.printerNotReady', { state: error.response.data.state }))
