@@ -1545,5 +1545,23 @@
     "thePrint": "The print",
     "startedByServer": "FDM Monster started the print.",
     "startedByPrinter": "The printer had already started it."
+  },
+  "mobileNav": {
+    "home": "Home",
+    "printers": "Printers",
+    "queue": "Queue",
+    "files": "Files",
+    "more": "More",
+    "jobs": "Jobs",
+    "timeline": "Timeline",
+    "printerList": "Printer list",
+    "cameras": "Cameras",
+    "maintenance": "Maintenance",
+    "settings": "Settings",
+    "status": {
+      "printing": "{n} printing",
+      "idle": "{n} idle",
+      "offline": "{n} offline"
+    }
   }
 }

@@ -1165,7 +1165,7 @@ const availableJobStatuses = computed(() => {
 const availableMaterialTypes = computed(() => {
   const materials = new Set<string>()
   printJobs.value.forEach(job => {
-    if (job.metadata?.filamentType) materials.add(job.metadata.filamentType)
+    uniqueFilamentTypes(job.metadata?.filamentType).forEach((type) => materials.add(type))
   })
   return Array.from(materials).sort()
 })
@@ -1230,7 +1230,7 @@ const filteredPrintJobs = computed(() => {
   // Filter by material type
   if (selectedMaterialTypes.value.length > 0) {
     filtered = filtered.filter(job => {
-      return job.metadata?.filamentType && selectedMaterialTypes.value.includes(job.metadata.filamentType)
+      return uniqueFilamentTypes(job.metadata?.filamentType).some((type) => selectedMaterialTypes.value.includes(type))
     })
   }
 
