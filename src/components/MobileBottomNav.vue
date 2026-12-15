@@ -23,7 +23,7 @@
         <v-icon>{{ tab.icon }}</v-icon>
       </v-badge>
       <v-icon v-else>{{ tab.icon }}</v-icon>
-      <span>{{ t(tab.titleKey) }}</span>
+      <span class="nav-label">{{ t(tab.titleKey) }}</span>
     </v-btn>
 
     <v-btn
@@ -32,7 +32,7 @@
       @click="moreOpen = true"
     >
       <v-icon>menu</v-icon>
-      <span>{{ t('mobileNav.more') }}</span>
+      <span class="nav-label">{{ t('mobileNav.more') }}</span>
     </v-btn>
   </v-bottom-navigation>
 
@@ -90,7 +90,7 @@ const tabs = computed<NavItem[]>(() => [
     to: { path: '/jobs', query: { tab: 'queue' } },
     badge: queueCount.value || undefined
   },
-  { key: 'files', icon: 'mdi:mdi-folder', titleKey: 'mobileNav.files', to: '/files' }
+  { key: 'files', icon: 'folder', titleKey: 'mobileNav.files', to: '/files' }
 ])
 
 const moreItems: NavItem[] = [
@@ -129,6 +129,8 @@ defineExpose({ navValue })
 /* Vuetify hides what overflows the bar, which cut the queue badge above the icon */
 .mobile-bottom-nav {
   overflow: visible;
+  /* Keeps the first and last tab off the rounded screen edges */
+  padding: 0 8px;
 }
 
 .mobile-bottom-nav :deep(.v-btn) {
@@ -137,6 +139,20 @@ defineExpose({ navValue })
   font-size: 0.75rem;
   letter-spacing: 0;
   text-transform: none;
+}
+
+/* A long label (or a phone with large text) is shortened instead of pushing past its tab */
+.nav-label {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-bottom-nav :deep(.v-btn__content) {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .more-grid {
