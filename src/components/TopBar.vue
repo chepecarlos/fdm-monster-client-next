@@ -15,8 +15,31 @@
       {{ badge.chipText.value }}
     </v-chip>
 
+    <!-- Phones: the logo, the page title and the printers at a glance; the pages are in the bottom bar -->
+    <template v-if="mobile">
+      <v-img
+        alt="FDM Monster Logo"
+        :src="imgLogo"
+        class="mobile-logo ml-3 mr-2 flex-grow-0"
+        width="32"
+        height="32"
+      />
+      <div class="mobile-titles">
+        <div class="mobile-title" data-testid="mobile-page-title">{{ pageTitle || t('mobileNav.home') }}</div>
+        <router-link
+          to="/printer-grid"
+          class="mobile-status"
+          data-testid="mobile-printer-status"
+        >
+          <span v-for="part in statusParts" :key="part.key" class="mobile-status-part">
+            <span class="status-dot" :class="`bg-${ part.color }`" />{{ part.text }}
+          </span>
+        </router-link>
+      </div>
+    </template>
+
     <span
-      v-if="pageTitle"
+      v-else-if="pageTitle"
       class="text-h6 font-weight-light text-uppercase pl-2 page-title-divider flex-shrink-0"
     >
       {{ pageTitle }}
@@ -24,11 +47,13 @@
 
     <v-spacer />
 
-    <PrinterStatusMenu />
+    <template v-if="!mobile">
+      <PrinterStatusMenu />
 
-    <QueueMenu />
+      <QueueMenu />
 
-    <PrintJobsMenu />
+      <PrintJobsMenu />
+    </template>
 
     <NotificationMenu />
 
@@ -36,15 +61,16 @@
       v-if="authStore.hasAuthToken && !authStore.isLoginExpired"
       :close-on-content-click="false"
       location="bottom right"
-      open-on-hover
+      :open-on-hover="!mobile"
       transition="slide-y-transition"
     >
       <template #activator="{ props }">
-        <v-tooltip location="bottom" :text="username ?? t('topBar.account')">
+        <v-tooltip location="bottom" :text="username ?? t('topBar.account')" :disabled="mobile">
           <template #activator="{ props: tooltipProps }">
             <v-btn
-              class="ml-2"
+              :class="mobile ? 'ml-1 mr-2' : 'ml-2'"
               variant="tonal"
+              data-testid="account-button"
               v-bind="mergeProps(props, tooltipProps)"
             >
               <v-icon>mdi:mdi-account</v-icon>
@@ -75,6 +101,13 @@
           </template>
           <LanguageList />
         </v-menu>
+        <v-list-item
+          v-if="mobile && authStore.loginRequired === true"
+          prepend-icon="logout"
+          :title="t('topBar.logout')"
+          data-testid="mobile-logout"
+          @click="logout()"
+        />
         <v-divider v-if="isDevEnv" />
         <v-list-item v-if="isDevEnv && expiry" disabled>
           <template #prepend>
@@ -102,7 +135,7 @@
     <v-menu
       v-else
       location="bottom right"
-      open-on-hover
+      :open-on-hover="!mobile"
       transition="slide-y-transition"
     >
       <template #activator="{ props }">
@@ -124,7 +157,7 @@
     </v-menu>
 
     <TooltipButton
-      v-if="authStore.loginRequired === true"
+      v-if="authStore.loginRequired === true && !mobile"
       :tooltip="t('topBar.logoutTooltip')"
       :text="t('topBar.logout')"
       text-class="d-none d-lg-inline"
@@ -133,7 +166,7 @@
       @click="logout()"
     />
 
-    <HelpOverlay />
+    <HelpOverlay v-if="!mobile" />
   </v-app-bar>
 </template>
 
@@ -155,6 +188,10 @@ import { useI18n } from 'vue-i18n'
 import { SUPPORTED_LANGUAGES } from '@/plugins/i18n'
 import { browserLanguage } from '@/shared/language'
 import LanguageList from '@/components/Generic/LanguageList.vue'
+import { useDisplay } from 'vuetify'
+import imgLogo from '@/assets/logo.png'
+import { usePrinterStore } from '@/store/printer.store'
+import { usePrinterStateStore } from '@/store/printer-state.store'
 
 const profileStore = useProfileStore()
 const authStore = useAuthStore()
@@ -162,6 +199,19 @@ const router = useRouter()
 const route = useRoute()
 const badge = useDevInstanceBadge()
 const { t } = useI18n()
+const { smAndDown: mobile } = useDisplay()
+const printerStore = usePrinterStore()
+const printerStateStore = usePrinterStateStore()
+
+/** "2 printing · 3 free · 1 offline", the parts with no printer are left out */
+const statusParts = computed(() => {
+  const parts = [
+    { key: 'printing', color: 'success', n: printerStateStore.printingCount, textKey: 'mobileNav.status.printing' },
+    { key: 'idle', color: 'grey', n: printerStateStore.operationalNotPrintingCount, textKey: 'mobileNav.status.idle' },
+    { key: 'offline', color: 'error', n: printerStore.disconnectedCount, textKey: 'mobileNav.status.offline' }
+  ]
+  return parts.filter((part) => part.n > 0).map((part) => ({ ...part, text: t(part.textKey, { n: part.n }) }))
+})
 
 const languageName = (code: string) => SUPPORTED_LANGUAGES.find((l) => l.code === code)?.name ?? code
 const browserLanguageName = computed(() => languageName(browserLanguage()))
@@ -247,6 +297,43 @@ async function logout() {
 </script>
 
 <style scoped>
+.mobile-titles {
+  min-width: 0;
+  flex: 1 1 auto;
+  line-height: 1.2;
+}
+
+.mobile-title {
+  font-size: 1.05rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobile-status {
+  display: flex;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.mobile-status-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
 .page-title-container {
   display: flex;
   flex-direction: column;

@@ -63,6 +63,7 @@ declare module 'vue' {
     MaintenanceLogs: typeof import('./components/MaintenanceLogs/MaintenanceLogs.vue')['default']
     MaintenanceLogsView: typeof import('./components/MaintenanceLogs/MaintenanceLogsView.vue')['default']
     ManageTagsDialog: typeof import('./components/Generic/Dialogs/ManageTagsDialog.vue')['default']
+    MobileBottomNav: typeof import('./components/MobileBottomNav.vue')['default']
     NavigationBar: typeof import('./components/NavigationBar.vue')['default']
     NotFoundView: typeof import('./components/NotFound/NotFoundView.vue')['default']
     NotificationMenu: typeof import('./components/Generic/NotificationMenu.vue')['default']

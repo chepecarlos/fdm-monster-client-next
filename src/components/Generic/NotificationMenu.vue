@@ -5,6 +5,7 @@
       :close-on-content-click="false"
       location="bottom"
       width="520"
+      max-width="calc(100vw - 16px)"
     >
       <template #activator="{ props }">
         <v-tooltip location="bottom" :text="t('notifications.tooltip', { n: store.unreadCount })">

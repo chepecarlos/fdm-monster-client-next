@@ -4,22 +4,9 @@
     <AppErrorSnackbar />
     <AppProgressSnackbar />
 
-    <NavigationBar
-      v-if="
-        !appLoaderStore.loading &&
-        authStore.wizardState?.wizardCompleted &&
-        ((authStore.hasAuthToken && !authStore.isLoginExpired) ||
-        !authStore.loginRequired)
-      "
-    />
-    <TopBar
-      v-if="
-        !appLoaderStore.loading &&
-        authStore.wizardState?.wizardCompleted &&
-        ((authStore.hasAuthToken && !authStore.isLoginExpired) ||
-        !authStore.loginRequired)
-      "
-    />
+    <NavigationBar v-if="showNavigation && !mobile" />
+    <MobileBottomNav v-if="showNavigation && mobile" />
+    <TopBar v-if="showNavigation" />
 
     <AppLoader>
       <v-main>
@@ -46,7 +33,9 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, watch } from 'vue'
+import { computed, onMounted, watch } from 'vue'
+import { useDisplay } from 'vuetify'
+import MobileBottomNav from './components/MobileBottomNav.vue'
 import { useUploadsStore } from './store/uploads.store'
 import { uploadProgressTest } from './utils/test.util'
 import { useAuthStore } from './store/auth.store'
@@ -58,6 +47,14 @@ const authStore = useAuthStore()
 const appLoaderStore = useOverlayStore()
 
 const queuedUploads = uploadsStore.queuedUploads
+// Phones get a bottom bar with the main pages instead of the side rail
+const { smAndDown: mobile } = useDisplay()
+const showNavigation = computed(
+  () =>
+    !appLoaderStore.loading &&
+    !!authStore.wizardState?.wizardCompleted &&
+    ((authStore.hasAuthToken && !authStore.isLoginExpired) || !authStore.loginRequired)
+)
 
 watch(queuedUploads, async () => {
   await uploadsStore.handleNextUpload()

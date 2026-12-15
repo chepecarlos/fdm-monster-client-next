@@ -1545,5 +1545,23 @@
     "thePrint": "La impresión",
     "startedByServer": "FDM Monster inició la impresión.",
     "startedByPrinter": "La impresora ya la había iniciado."
+  },
+  "mobileNav": {
+    "home": "Inicio",
+    "printers": "Impresoras",
+    "queue": "Cola",
+    "files": "Archivos",
+    "more": "Más",
+    "jobs": "Trabajos",
+    "timeline": "Línea de tiempo",
+    "printerList": "Lista de impresoras",
+    "cameras": "Cámaras",
+    "maintenance": "Mantenimiento",
+    "settings": "Configuración",
+    "status": {
+      "printing": "{n} imprimiendo",
+      "idle": "{n} libres",
+      "offline": "{n} sin conexión"
+    }
   }
 }
