@@ -14,6 +14,8 @@ import { useDebugSocketStore } from "@/store/debug-socket.store";
 import { useOverlayStore } from "@/store/overlay.store";
 import { useNotificationsStore } from "@/store/notifications.store";
 import { notificationText } from "@/shared/notification-text.util";
+import { useQueryClient } from "@tanstack/vue-query";
+import { globalQueueQueryKey } from "@/queries/global-queue.query";
 
 enum IO_MESSAGES {
   Update = "update",
@@ -41,6 +43,8 @@ export class SocketIoService {
   private readonly snackbar = useSnackbar();
   private readonly authStore = useAuthStore();
   private readonly notificationsStore = useNotificationsStore();
+  // Created in AppLoader's setup, so the query client can be injected here
+  private readonly queryClient = useQueryClient();
 
   socketState() {
     if (!appSocketIO) {
@@ -241,6 +245,8 @@ export class SocketIoService {
     // Notification center: new notifications, and changes made in another browser
     appSocketIO.on(IO_MESSAGES.Notification, (data) => {
       this.notificationsStore.received(data);
+      // Prints that start, end or go back to the queue change the "Queue (N)" count: refresh it now
+      this.queryClient.invalidateQueries({ queryKey: [globalQueueQueryKey] }).catch(() => undefined);
       if (data?.level === "error") {
         const text = notificationText(data);
         this.snackbar.error(text.title, text.detail);

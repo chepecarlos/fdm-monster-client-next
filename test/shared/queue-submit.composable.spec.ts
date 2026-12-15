@@ -10,6 +10,10 @@ vi.mock('@/backend/print-queue.service', () => ({
 vi.mock('@/shared/dialog.composable', () => ({
   useDialog: () => ({ handleAsync })
 }))
+const invalidateGlobalQueue = vi.fn(async () => undefined)
+vi.mock('@/queries/global-queue.query', () => ({
+  useInvalidateGlobalQueue: () => invalidateGlobalQueue
+}))
 const settingsStore = { filamentSettings: {} as Record<string, unknown> }
 vi.mock('@/store/settings.store', () => ({
   useSettingsStore: () => settingsStore
@@ -37,6 +41,7 @@ describe('useQueueSubmit', () => {
     getFilamentMapping.mockResolvedValue({ supported: false })
 
     const submitted = await useQueueSubmit().submitQueuedJob(5, 1, 'a.gcode')
+    expect(invalidateGlobalQueue).toHaveBeenCalled()
 
     expect(submitted).toBe(true)
     expect(handleAsync).not.toHaveBeenCalled()

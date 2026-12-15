@@ -1400,7 +1400,7 @@ const removeFromQueue = async (printerId: number, jobId: number) => {
   try {
     await PrintQueueService.removeFromQueue(printerId, jobId)
     info(t('jobs.msg.removedTitle'), t('jobs.msg.removed'))
-    await loadQueue()
+    await Promise.all([loadQueue(), invalidateGlobalQueue()])
   } catch (err: any) {
     console.error('Failed to remove from queue:', err)
     error(t('jobs.msg.removeFailedTitle'), err?.response?.data?.message || t('jobs.msg.removeFailed'))
