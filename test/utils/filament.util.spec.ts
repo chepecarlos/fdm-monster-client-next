@@ -8,6 +8,11 @@ describe('uniqueFilamentTypes', () => {
     expect(uniqueFilamentTypes(' PLA , ABS ')).toEqual(['PLA', 'ABS'])
   })
 
+  it('accepts the list some slicers store (Snapmaker Orca)', () => {
+    expect(uniqueFilamentTypes(['PETG', 'PLA', 'PETG'])).toEqual(['PETG', 'PLA'])
+    expect(uniqueFilamentTypes([])).toEqual([])
+  })
+
   it('handles missing values', () => {
     expect(uniqueFilamentTypes(null)).toEqual([])
     expect(uniqueFilamentTypes(undefined)).toEqual([])
