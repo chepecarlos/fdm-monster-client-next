@@ -102,18 +102,6 @@
           </template>
           <LanguageList />
         </v-menu>
-        <v-menu location="start" open-on-hover>
-          <template #activator="{ props: timeFormatProps }">
-            <v-list-item
-              v-bind="timeFormatProps"
-              prepend-icon="schedule"
-              :title="t('timeFormat.label')"
-              :subtitle="currentTimeFormatLabel"
-              data-testid="time-format-menu"
-            />
-          </template>
-          <TimeFormatList />
-        </v-menu>
         <v-list-item
           v-if="mobile && authStore.loginRequired === true"
           prepend-icon="logout"
@@ -166,12 +154,7 @@
           </template>
         </v-tooltip>
       </template>
-      <v-card>
-        <LanguageList />
-        <v-divider />
-        <v-list-subheader>{{ t('timeFormat.label') }}</v-list-subheader>
-        <TimeFormatList />
-      </v-card>
+      <LanguageList />
     </v-menu>
 
     <TooltipButton
@@ -206,7 +189,6 @@ import { useI18n } from 'vue-i18n'
 import { SUPPORTED_LANGUAGES } from '@/plugins/i18n'
 import { browserLanguage } from '@/shared/language'
 import LanguageList from '@/components/Generic/LanguageList.vue'
-import TimeFormatList from '@/components/Generic/TimeFormatList.vue'
 import { useDisplay } from 'vuetify'
 import imgLogo from '@/assets/logo.png'
 import { usePrinterStore } from '@/store/printer.store'
@@ -239,12 +221,6 @@ const currentLanguageLabel = computed(() =>
     ? t('language.automatic', { language: browserLanguageName.value })
     : languageName(profileStore.language)
 )
-
-const currentTimeFormatLabel = computed(() => {
-  if (profileStore.timeFormat === '12h') return t('timeFormat.h12')
-  if (profileStore.timeFormat === '24h') return t('timeFormat.h24')
-  return t('timeFormat.automatic')
-})
 
 // Page title translation keys based on route
 const pageTitles: Record<string, string> = {

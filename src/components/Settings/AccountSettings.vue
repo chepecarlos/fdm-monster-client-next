@@ -5,6 +5,27 @@
         {{ t('account.loginDisabled') }}
       </v-alert>
 
+      <SettingSection :title="t('timeFormat.label')" :usecols="false">
+        <v-radio-group
+          :model-value="profileStore.timeFormat ?? 'auto'"
+          hide-details
+          data-testid="time-format"
+          @update:model-value="changeTimeFormat($event)"
+        >
+          <v-radio
+            v-for="option in timeFormatOptions"
+            :key="option.value"
+            :value="option.value"
+            :label="`${option.title} · ${option.example}`"
+          />
+        </v-radio-group>
+        <div class="text-caption text-medium-emphasis mt-1">
+          {{ t(loginEnabled ? 'timeFormat.hint' : 'timeFormat.hintBrowser') }}
+        </div>
+      </SettingSection>
+
+      <v-divider />
+
       <SettingSection :title="t('account.changeUsername')" :usecols="false">
         <v-text-field
           v-model="formData.username"
@@ -63,7 +84,8 @@
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n'
 import { useProfileStore } from '@/store/profile.store'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { formatClock, isTimeFormat, type TimeFormat } from '@/shared/time-format'
 import { useRouter } from 'vue-router'
 import { UserService } from '@/backend/user.service'
 import { useSnackbar } from '@/shared/snackbar.composable'
@@ -72,7 +94,26 @@ import { routeToLogin } from '@/router/utils'
 import { useSettingsStore } from '@/store/settings.store'
 import SettingSection from '@/components/Settings/Shared/SettingSection.vue'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+
+// Clock format: the example under each option is 17:30 in that format
+const sampleTime = new Date(2000, 0, 1, 17, 30)
+const timeFormatOptions = computed(() =>
+  (['auto', '12h', '24h'] as const).map((value) => ({
+    value,
+    title: t(value === 'auto' ? 'timeFormat.automatic' : value === '12h' ? 'timeFormat.h12' : 'timeFormat.h24'),
+    example: formatClock(sampleTime, locale.value, value === 'auto' ? null : (value as TimeFormat))
+  }))
+)
+
+async function changeTimeFormat(value: unknown) {
+  try {
+    await profileStore.setTimeFormat(isTimeFormat(value) ? value : null)
+  } catch (e) {
+    console.error('Failed to save time format on the server', e)
+    snackbar.error(t('timeFormat.saveFailed'))
+  }
+}
 
 const settingsStore = useSettingsStore()
 const profileStore = useProfileStore()
