@@ -34,7 +34,7 @@
 
       <v-checkbox
         v-model="countNight"
-        :label="t('jobs.timeline.countNight', { start: minuteLabel(night.startMinute), end: minuteLabel(night.endMinute) })"
+        :label="t('jobs.timeline.countNight', { start: formatMinuteOfDay(night.startMinute, locale), end: formatMinuteOfDay(night.endMinute, locale) })"
         color="primary"
         density="compact"
         hide-details
@@ -194,6 +194,7 @@ import { useSettingsStore } from '@/store/settings.store'
 import { useSnackbar } from '@/shared/snackbar.composable'
 import { useQueueSubmit } from '@/shared/queue-submit.composable'
 import { useInvalidateGlobalQueue } from '@/queries/global-queue.query'
+import { formatClock, formatMinuteOfDay } from '@/shared/time-format'
 import {
   DEFAULT_NIGHT_END_MINUTE,
   DEFAULT_NIGHT_START_MINUTE,
@@ -413,7 +414,7 @@ const bands = computed(() => (countNight.value ? nightBands(now.value, until.val
 // Formatting
 function clock(t: number, withDay = true) {
   const date = new Date(t)
-  const time = date.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
+  const time = formatClock(date, locale.value)
   if (!withDay || new Date(now.value).toDateString() === date.toDateString()) return time
   return `${date.toLocaleDateString(locale.value, { weekday: 'short' })} ${time}`
 }

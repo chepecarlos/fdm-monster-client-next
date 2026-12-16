@@ -36,6 +36,11 @@ export class UserService extends BaseService {
     return await this.post<User>(path, { language })
   }
 
+  static async setProfileTimeFormat(timeFormat: string | null) {
+    const path = ServerApi.userProfileTimeFormatRoute
+    return await this.post<User>(path, { timeFormat })
+  }
+
   static async changePassword(
     id: number,
     oldPassword: string,

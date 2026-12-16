@@ -114,6 +114,7 @@
 </template>
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n'
+import { formatClock } from '@/shared/time-format'
 import { AppService } from '@/backend/app.service'
 import { computed, onMounted, ref } from 'vue'
 import { version as packageJsonVersion } from '../../../package.json'
@@ -153,7 +154,7 @@ async function loadReleases() {
     const rateLimit = await AppService.getGithubRateLimit()
     if (rateLimit.rate.remaining === 0) {
       const limitResetAt = new Date(rateLimit.rate.reset)
-      const time = limitResetAt.toLocaleTimeString()
+      const time = formatClock(limitResetAt)
       const diff = rateLimit.rate.reset * 1000 - Date.now()
       const diffMinutes = Math.ceil(diff / 60000)
       errorMessage.value = t('upgrade.rateLimit', { time, minutes: diffMinutes })

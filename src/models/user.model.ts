@@ -14,4 +14,6 @@ export interface User {
   roles: string[]
   // Preferred UI language; null = automatic (browser). Missing on servers without language support.
   language?: string | null
+  // Clock format ('12h' | '24h'); null = automatic (the language decides). Missing on older servers.
+  timeFormat?: string | null
 }
