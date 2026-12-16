@@ -187,6 +187,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { PrintQueueService } from '@/backend/print-queue.service'
+import { PrintJobService } from '@/backend/print-job.service'
 import { usePrinterStore } from '@/store/printer.store'
 import { usePrinterStateStore } from '@/store/printer-state.store'
 import { useSettingsStore } from '@/store/settings.store'
@@ -247,7 +248,35 @@ const night = computed(() => ({
 
 const until = computed(() => now.value + rangeHours.value * HOUR)
 
+/** Slicer estimate (seconds) of the file each printer is printing, from its FDM Monster print job */
+const printingFileSeconds = ref(new Map<number, { fileName: string; seconds: number }>())
+
+async function loadPrintingEstimates() {
+  try {
+    const { items } = await PrintJobService.searchJobsPaged({ page: 1, pageSize: 50 })
+    const map = new Map<number, { fileName: string; seconds: number }>()
+    // Newest first: a printer can keep an old job marked printing, its current one wins
+    for (const job of [...items].sort((a, b) => b.id - a.id)) {
+      const seconds = job.metadata?.gcodePrintTimeSeconds
+      if (job.status !== 'PRINTING' || job.printerId == null || !seconds || map.has(job.printerId)) continue
+      map.set(job.printerId, { fileName: job.fileName, seconds })
+    }
+    printingFileSeconds.value = map
+  } catch (e) {
+    console.error('[QueueTimeline] Could not load the printing jobs', e)
+  }
+}
+
+/** The slicer estimate only applies when the job is the file the printer reports now */
+function fileSecondsOf(printerId: number, fileName?: string | null) {
+  const job = printingFileSeconds.value.get(printerId)
+  if (!job) return null
+  const base = (name: string) => name.split('/').pop()
+  return !fileName || base(job.fileName) === base(fileName) ? job.seconds : null
+}
+
 async function loadQueue() {
+  loadPrintingEstimates()
   try {
     // The server pages the queue (200 at most per page)
     const items = []
@@ -290,7 +319,7 @@ function printerNow(printerId: number): PrinterNow {
     payload.progress?.printTimeLeft,
     payload.progress?.printTime,
     payload.progress?.completion,
-    payload.job?.estimatedPrintTime
+    fileSecondsOf(printerId, payload.job?.file?.name) ?? payload.job?.estimatedPrintTime
   )
   return {
     kind: printerStateStore.isPrinterPaused(printerId) ? 'paused' : 'printing',

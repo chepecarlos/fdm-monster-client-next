@@ -67,15 +67,15 @@ describe('queue timeline', () => {
     expect(estimateLeftMinutes(null, null, 0)).toEqual({ minutes: null, estimated: true })
   })
 
-  it('uses the file estimate right after the start, while the printer has no time left yet', () => {
-    // A 6h23m print at 0.67 %, still heating: not the 1-hour placeholder
-    const { minutes, estimated } = estimateLeftMinutes(null, 120, 0.67, 22992)
-    expect(Math.round(minutes!)).toBe(381)
+  it('prefers the slicer estimate over a printer guess that climbs (OctoPrint without analysis)', () => {
+    // Maomao: Llama 6h23m (22992 s), 903 s printed, OctoPrint says 70941 s left
+    const { minutes, estimated } = estimateLeftMinutes(70941, 903, 1.09, 22992)
+    expect(Math.round(minutes!)).toBe(368)
     expect(estimated).toBe(true)
-    // Once enough is printed, the real pace wins over the file estimate
-    expect(estimateLeftMinutes(null, 3600, 25, 99999)).toEqual({ minutes: 180, estimated: true })
-    // The printer's own time left always wins
-    expect(estimateLeftMinutes(600, 120, 0.67, 22992)).toEqual({ minutes: 10, estimated: false })
+    // Past the slicer estimate, the printer's own time left
+    expect(estimateLeftMinutes(600, 23000, 98, 22992)).toEqual({ minutes: 10, estimated: false })
+    // No time printed yet: the file estimate scaled by the progress
+    expect(Math.round(estimateLeftMinutes(null, null, 0, 22992).minutes!)).toBe(383)
   })
 
   it('lists the night bands of a range', () => {
