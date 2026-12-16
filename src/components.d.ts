@@ -107,7 +107,6 @@ declare module 'vue' {
     SlicerSettings: typeof import('./components/Settings/SlicerSettings.vue')['default']
     SoftwareUpgradeSettings: typeof import('./components/Settings/SoftwareUpgradeSettings.vue')['default']
     SyncPrinterNameAction: typeof import('./components/Generic/Actions/SyncPrinterNameAction.vue')['default']
-    TimeFormatList: typeof import('./components/Generic/TimeFormatList.vue')['default']
     TooltipButton: typeof import('./components/Generic/Vuetify/TooltipButton.vue')['default']
     TopBar: typeof import('./components/TopBar.vue')['default']
     UploadToolbar: typeof import('./components/PrinterGrid/UploadToolbar.vue')['default']
