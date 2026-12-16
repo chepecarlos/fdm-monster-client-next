@@ -5,6 +5,13 @@
     "changed": "Idioma cambiado a {language}",
     "saveFailed": "No se pudo guardar tu idioma en el servidor, solo se aplica en este navegador"
   },
+  "timeFormat": {
+    "label": "Formato de hora",
+    "automatic": "Automático (según el idioma)",
+    "h12": "12 horas (a. m./p. m.)",
+    "h24": "24 horas",
+    "saveFailed": "No se pudo guardar el formato de hora en el servidor, solo se aplica en este navegador"
+  },
   "nav": {
     "dashboard": "Panel",
     "printerGrid": "Vista de impresoras",

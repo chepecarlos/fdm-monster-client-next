@@ -1,4 +1,5 @@
 import { i18n } from '@/plugins/i18n'
+import { hourCycleOptions } from '@/shared/time-format'
 
 // English keeps its US format; other languages use their own conventions (es: DD/MM/YYYY, 24h)
 function dateLocale(): string {
@@ -24,7 +25,8 @@ export function formatDate(dateString: Date | string | null | undefined): string
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
-    minute: '2-digit'
+    minute: '2-digit',
+    ...hourCycleOptions()
   })
 }
 

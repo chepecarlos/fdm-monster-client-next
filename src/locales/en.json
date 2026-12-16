@@ -5,6 +5,13 @@
     "changed": "Language changed to {language}",
     "saveFailed": "Could not save your language on the server, it only applies to this browser"
   },
+  "timeFormat": {
+    "label": "Time format",
+    "automatic": "Automatic (by language)",
+    "h12": "12-hour (AM/PM)",
+    "h24": "24-hour",
+    "saveFailed": "Could not save your time format on the server, it only applies in this browser"
+  },
   "nav": {
     "dashboard": "Dashboard",
     "printerGrid": "Printer Grid",
