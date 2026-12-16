@@ -296,7 +296,12 @@ function printerNow(printerId: number): PrinterNow {
   if (!printerStateStore.isApiResponding(printerId)) return { kind: 'offline' }
   const payload = printerStateStore.printerJobsById[printerId]
   if (!payload) return { kind: 'idle' }
-  const { minutes } = estimateLeftMinutes(payload.progress?.printTimeLeft, payload.progress?.printTime, payload.progress?.completion)
+  const { minutes } = estimateLeftMinutes(
+    payload.progress?.printTimeLeft,
+    payload.progress?.printTime,
+    payload.progress?.completion,
+    payload.job?.estimatedPrintTime
+  )
   return {
     kind: printerStateStore.isPrinterPaused(printerId) ? 'paused' : 'printing',
     fileName: payload.job?.file?.name || printerStateStore.printingFilePathsByPrinterId[printerId] || '?',
