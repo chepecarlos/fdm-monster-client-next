@@ -803,16 +803,6 @@
       "nightIdle": "Idle night hours",
       "nightIdleSub": "across all printers, in this range",
       "nightOff": "turn on \"Count the night\"",
-      "decide": "To decide",
-      "noTips": "Nothing to decide right now.",
-      "tips": {
-        "idleWithQueue": "{printer} is free: send {file} now and it ends at {end}.",
-        "freeBeforeNight": "{printer} is free at {time} and stays idle overnight: if you send something before {nightStart}, a job of {room} or more fits.",
-        "endsAtNight": "{printer} ends at {time}, already at night, and stays idle until {wake}.",
-        "waitsAtNight": "{printer} ends at {time}, already at night: {file} waits until {wake} ({idle} idle).",
-        "paused": "{printer} is paused: its times move later while it stays paused.",
-        "offline": "{printer} does not respond: its queue ({count}) cannot be planned."
-      },
       "countNight": "Count the night ({start}–{end})",
       "nightEdit": "Night",
       "nightTitle": "Hours with nobody to send jobs",
