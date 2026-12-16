@@ -803,16 +803,6 @@
       "nightIdle": "Horas libres de noche",
       "nightIdleSub": "entre todas las impresoras, en este rango",
       "nightOff": "activa \"Contar la noche\"",
-      "decide": "Para decidir",
-      "noTips": "Nada que decidir por ahora.",
-      "tips": {
-        "idleWithQueue": "{printer} está libre: envía ya {file} y termina a las {end}.",
-        "freeBeforeNight": "{printer} se queda libre a las {time} y pasa la noche sin imprimir: si le envías algo antes de las {nightStart}, le cabe un trabajo de {room} o más.",
-        "endsAtNight": "{printer} termina a las {time}, ya de noche, y se queda parada hasta las {wake}.",
-        "waitsAtNight": "{printer} termina a las {time}, ya de noche: {file} espera hasta las {wake} ({idle} parada).",
-        "paused": "{printer} está pausada: sus horas se corren mientras siga así.",
-        "offline": "{printer} no responde: su cola ({count}) no se puede calcular."
-      },
       "countNight": "Contar la noche ({start}–{end})",
       "nightEdit": "Noche",
       "nightTitle": "Horas sin nadie para enviar trabajos",
