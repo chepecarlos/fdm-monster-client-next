@@ -83,12 +83,28 @@ export const nightEndAfter = (t: number, night: Night) => nextMinuteOfDay(t, nig
 /** t itself at night, else the start of the next night */
 export const nightStartFrom = (t: number, night: Night) => (isNight(t, night) ? t : nextMinuteOfDay(t, night.startMinute))
 
-/** Minutes left of a print: the printer's own estimate, else a proportion of the time printed so far (Klipper) */
-export function estimateLeftMinutes(printTimeLeft?: number | null, printTime?: number | null, completion?: number | null) {
+/** Below this completion the time printed so far (heating, first layer) says little about the time left */
+const RELIABLE_COMPLETION = 5
+
+/**
+ * Minutes left of a print: the printer's own estimate, else a proportion of the time printed so far (Klipper).
+ * Right after the start neither exists yet (OctoPrint sends no time left while heating): the file's estimated print
+ * time is used then, so a 6-hour print is not drawn as a 1-hour block.
+ */
+export function estimateLeftMinutes(
+  printTimeLeft?: number | null,
+  printTime?: number | null,
+  completion?: number | null,
+  estimatedPrintTime?: number | null
+) {
   if (printTimeLeft && printTimeLeft > 0) return { minutes: printTimeLeft / 60, estimated: false }
-  if (printTime && completion && completion > 1 && completion < 100) {
-    return { minutes: (printTime * (100 - completion)) / completion / 60, estimated: true }
+  const done = Math.min(Math.max(completion ?? 0, 0), 100)
+  const proportional = () => (printTime! * (100 - done)) / done / 60
+  if (printTime && done >= RELIABLE_COMPLETION && done < 100) return { minutes: proportional(), estimated: true }
+  if (estimatedPrintTime && estimatedPrintTime > 0) {
+    return { minutes: (estimatedPrintTime * (100 - done)) / 100 / 60, estimated: true }
   }
+  if (printTime && done > 1 && done < 100) return { minutes: proportional(), estimated: true }
   return { minutes: null, estimated: true }
 }
 

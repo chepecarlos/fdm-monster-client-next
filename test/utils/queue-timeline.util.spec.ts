@@ -67,6 +67,17 @@ describe('queue timeline', () => {
     expect(estimateLeftMinutes(null, null, 0)).toEqual({ minutes: null, estimated: true })
   })
 
+  it('uses the file estimate right after the start, while the printer has no time left yet', () => {
+    // A 6h23m print at 0.67 %, still heating: not the 1-hour placeholder
+    const { minutes, estimated } = estimateLeftMinutes(null, 120, 0.67, 22992)
+    expect(Math.round(minutes!)).toBe(381)
+    expect(estimated).toBe(true)
+    // Once enough is printed, the real pace wins over the file estimate
+    expect(estimateLeftMinutes(null, 3600, 25, 99999)).toEqual({ minutes: 180, estimated: true })
+    // The printer's own time left always wins
+    expect(estimateLeftMinutes(600, 120, 0.67, 22992)).toEqual({ minutes: 10, estimated: false })
+  })
+
   it('lists the night bands of a range', () => {
     expect(nightBands(at(14, 2), at(15, 12), night)).toEqual([
       { start: at(14, 2), end: at(14, 7) },
