@@ -3,6 +3,7 @@
     :model-value="modelValue"
     @update:model-value="$emit('update:modelValue', $event)"
     max-width="600"
+    scrollable
   >
     <v-card v-if="file">
       <v-card-title class="d-flex align-center">
@@ -16,12 +17,30 @@
         />
       </v-card-title>
 
-      <v-card-text>
-        <div class="mb-4">
+      <div class="px-6 pb-3">
+        <div class="text-truncate" :title="file.metadata?._originalFileName || file.fileName">
           <strong>{{ t('files.queue.file') }}:</strong>
           {{ file.metadata?._originalFileName || file.fileName }}
         </div>
+        <v-text-field
+          v-if="showSearch"
+          v-model="search"
+          :placeholder="t('files.queue.search')"
+          prepend-inner-icon="search"
+          density="compact"
+          variant="outlined"
+          clearable
+          hide-details
+          autofocus
+          class="mt-3"
+          data-testid="queue-printer-search"
+        />
+      </div>
 
+      <v-divider />
+
+      <!-- Only the printer list scrolls: the title, the search and the queue button always stay visible -->
+      <v-card-text>
         <v-alert
           type="info"
           variant="tonal"
@@ -30,15 +49,18 @@
           {{ t('files.queue.selectHint') }}
         </v-alert>
 
-        <v-list>
+        <v-list density="compact">
           <v-list-item
-            v-for="printer in availablePrinters"
+            v-for="printer in visiblePrinters"
             :key="printer.id"
             @click="togglePrinterSelection(printer.id)"
           >
             <template #prepend>
               <v-checkbox
                 :model-value="selectedPrinters.includes(printer.id)"
+                density="compact"
+                hide-details
+                class="mr-2"
                 @click.stop="togglePrinterSelection(printer.id)"
               />
             </template>
@@ -51,6 +73,13 @@
           </v-list-item>
         </v-list>
 
+        <div
+          v-if="availablePrinters.length && !visiblePrinters.length"
+          class="text-medium-emphasis text-center py-4"
+        >
+          {{ t('files.queue.noMatches', { search }) }}
+        </div>
+
         <v-alert
           v-if="availablePrinters.length === 0"
           type="warning"
@@ -59,6 +88,8 @@
           {{ t('files.queue.noPrinters') }}
         </v-alert>
       </v-card-text>
+
+      <v-divider />
 
       <v-card-actions>
         <v-spacer />
@@ -92,10 +123,13 @@ import { usePrinterStore } from '@/store/printer.store'
 import { useSnackbar } from '@/shared/snackbar.composable'
 import { getPrinterTypeName } from '@/shared/printer-types.constants'
 import { useInvalidateGlobalQueue } from '@/queries/global-queue.query'
+import { filterPrinters } from '@/utils/printer-search.util'
 
 interface Props {
   modelValue: boolean
-  file: FileMetadata | null
+  file: Pick<FileMetadata, 'fileStorageId' | 'fileName' | 'metadata'> | null
+  // Printers checked when the dialog opens (print a past job again on its printer)
+  preselectPrinterIds?: number[]
 }
 
 interface Emits {
@@ -118,12 +152,23 @@ const availablePrinters = computed(() => {
   return printerStore.printers.filter((p) => p.enabled)
 })
 
-// Reset selections when dialog opens with a new file
+// Search by printer name or type, ignoring case and accents. Only shown when the list gets long.
+const SEARCH_FROM = 6
+const search = ref<string | null>('')
+const showSearch = computed(() => availablePrinters.value.length >= SEARCH_FROM)
+const visiblePrinters = computed(() =>
+  filterPrinters(availablePrinters.value, search.value, (p) => getPrinterTypeName(p.printerType))
+)
+
+// Reset selections and search when dialog opens with a new file
 watch(
   () => props.modelValue,
   (isOpen) => {
     if (isOpen) {
-      selectedPrinters.value = []
+      selectedPrinters.value = (props.preselectPrinterIds ?? []).filter((id) =>
+        availablePrinters.value.some((p) => p.id === id)
+      )
+      search.value = ''
     }
   }
 )

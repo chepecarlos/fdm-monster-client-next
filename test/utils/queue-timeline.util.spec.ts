@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   estimateLeftMinutes,
+  pastBlocks,
+  pastSummary,
   isNight,
   nightBands,
   planPrinter,
@@ -83,5 +85,89 @@ describe('queue timeline', () => {
       { start: at(14, 2), end: at(14, 7) },
       { start: at(14, 23), end: at(15, 7) }
     ])
+  })
+})
+
+describe('past blocks', () => {
+  const H = 60 * 60 * 1000
+  const now = Date.UTC(2026, 11, 17, 18, 0)
+  const iso = (t: number) => new Date(t).toISOString()
+  const job = (id: number, start: number, end: number | null, status = 'COMPLETED', extra: object = {}) => ({
+    id,
+    printerId: 6,
+    fileName: `f${id}.gcode`,
+    status,
+    startedAt: iso(start),
+    endedAt: end === null ? null : iso(end),
+    ...extra
+  })
+
+  it('draws the jobs of one printer, oldest first, with their result', () => {
+    const blocks = pastBlocks(
+      [
+        job(2, now - 3 * H, now - 2 * H, 'FAILED', { statusReason: 'Cancelled' }),
+        job(1, now - 6 * H, now - 5 * H),
+        job(3, now - H, null, 'PRINTING'),
+        { ...job(4, now - 4 * H, now - 3.5 * H), printerId: 5 }
+      ],
+      6,
+      now - 12 * H,
+      now
+    )
+    expect(blocks.map((b) => [b.jobId, b.result])).toEqual([
+      [1, 'completed'],
+      [2, 'cancelled'],
+      [3, 'printing']
+    ])
+    expect(blocks[2].end).toBe(now)
+  })
+
+  it('estimates a missed end from the slicer time, up to the next job', () => {
+    const [missed, cut] = pastBlocks(
+      [
+        job(1, now - 10 * H, null, 'UNKNOWN', { metadata: { gcodePrintTimeSeconds: 2 * 3600 } }),
+        job(2, now - 5 * H, null, 'UNKNOWN', { metadata: { gcodePrintTimeSeconds: 8 * 3600 } }),
+        job(3, now - 3 * H, now - 2 * H)
+      ],
+      6,
+      now - 12 * H,
+      now
+    )
+    expect(missed.end).toBe(now - 8 * H)
+    expect(missed.estimated).toBe(true)
+    expect(cut.end).toBe(now - 3 * H)
+  })
+
+  it('skips leftovers of less than a minute and jobs outside the range', () => {
+    const blocks = pastBlocks(
+      [job(1, now - 2 * H, now - 2 * H + 5000, 'FAILED'), job(2, now - 30 * H, now - 28 * H)],
+      6,
+      now - 12 * H,
+      now
+    )
+    expect(blocks).toEqual([])
+  })
+
+  it('offers the stored file to print again, also when it was matched by name', () => {
+    const [own, matched, none] = pastBlocks(
+      [
+        job(1, now - 6 * H, now - 5 * H, 'COMPLETED', { fileStorageId: 'a' }),
+        job(2, now - 4 * H, now - 3 * H, 'COMPLETED', { matchedFileStorageId: 'b' }),
+        job(3, now - 2 * H, now - H)
+      ],
+      6,
+      now - 12 * H,
+      now
+    )
+    expect([own.fileStorageId, matched.fileStorageId, none.fileStorageId]).toEqual(['a', 'b', null])
+  })
+
+  it('sums printed and idle time', () => {
+    const from = now - 10 * H
+    const blocks = pastBlocks([job(1, now - 12 * H, now - 8 * H), job(2, now - 4 * H, now - 2 * H, 'FAILED')], 6, from, now)
+    const summary = pastSummary([blocks, []], from, now)
+    expect(summary.printedMinutes).toBe(4 * 60)
+    expect(summary.idleMinutes).toBe(16 * 60)
+    expect(summary).toMatchObject({ completed: 1, failed: 1 })
   })
 })
