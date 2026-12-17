@@ -3,6 +3,7 @@
     :model-value="modelValue"
     @update:model-value="$emit('update:modelValue', $event)"
     max-width="600"
+    scrollable
   >
     <v-card v-if="file">
       <v-card-title class="d-flex align-center">
@@ -16,6 +17,9 @@
         />
       </v-card-title>
 
+      <v-divider />
+
+      <!-- Only the printer list scrolls: the title and the queue button always stay visible -->
       <v-card-text>
         <div class="mb-4">
           <strong>{{ t('files.queue.file') }}:</strong>
@@ -30,7 +34,7 @@
           {{ t('files.queue.selectHint') }}
         </v-alert>
 
-        <v-list>
+        <v-list density="compact">
           <v-list-item
             v-for="printer in availablePrinters"
             :key="printer.id"
@@ -39,6 +43,9 @@
             <template #prepend>
               <v-checkbox
                 :model-value="selectedPrinters.includes(printer.id)"
+                density="compact"
+                hide-details
+                class="mr-2"
                 @click.stop="togglePrinterSelection(printer.id)"
               />
             </template>
@@ -59,6 +66,8 @@
           {{ t('files.queue.noPrinters') }}
         </v-alert>
       </v-card-text>
+
+      <v-divider />
 
       <v-card-actions>
         <v-spacer />
