@@ -83,12 +83,34 @@ export const nightEndAfter = (t: number, night: Night) => nextMinuteOfDay(t, nig
 /** t itself at night, else the start of the next night */
 export const nightStartFrom = (t: number, night: Night) => (isNight(t, night) ? t : nextMinuteOfDay(t, night.startMinute))
 
-/** Minutes left of a print: the printer's own estimate, else a proportion of the time printed so far (Klipper) */
-export function estimateLeftMinutes(printTimeLeft?: number | null, printTime?: number | null, completion?: number | null) {
-  if (printTimeLeft && printTimeLeft > 0) return { minutes: printTimeLeft / 60, estimated: false }
-  if (printTime && completion && completion > 1 && completion < 100) {
-    return { minutes: (printTime * (100 - completion)) / completion / 60, estimated: true }
+/** Below this completion the time printed so far (heating, first layer) says little about the time left */
+const RELIABLE_COMPLETION = 5
+
+/**
+ * Minutes left of a print, best source first:
+ * 1. The slicer's estimate of the file minus the time printed so far. OctoPrint's own guess without a G-code
+ *    analysis extrapolates from the first layers and climbs for hours (a 6h23m print shown as 19 h).
+ * 2. The printer's own time left.
+ * 3. A proportion of the time printed so far (Klipper), once enough is printed to tell the pace.
+ * 4. The file estimate scaled by the progress, or the proportion this early, when nothing better exists.
+ */
+export function estimateLeftMinutes(
+  printTimeLeft?: number | null,
+  printTime?: number | null,
+  completion?: number | null,
+  fileSeconds?: number | null
+) {
+  const done = Math.min(Math.max(completion ?? 0, 0), 100)
+  if (fileSeconds && fileSeconds > 0 && printTime != null) {
+    const left = fileSeconds - printTime
+    // Past the slicer estimate (a slow printer, a pause) the printer knows better
+    if (left > 0) return { minutes: left / 60, estimated: true }
   }
+  if (printTimeLeft && printTimeLeft > 0) return { minutes: printTimeLeft / 60, estimated: false }
+  const proportional = () => (printTime! * (100 - done)) / done / 60
+  if (printTime && done >= RELIABLE_COMPLETION && done < 100) return { minutes: proportional(), estimated: true }
+  if (fileSeconds && fileSeconds > 0) return { minutes: (fileSeconds * (100 - done)) / 100 / 60, estimated: true }
+  if (printTime && done > 1 && done < 100) return { minutes: proportional(), estimated: true }
   return { minutes: null, estimated: true }
 }
 

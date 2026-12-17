@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { UserService } from '@/backend/user.service'
 import { applyLanguagePreference, readCachedPreference } from '@/shared/language'
+import { applyTimeFormatPreference, timeFormatPreference, type TimeFormat } from '@/shared/time-format'
 
 interface State {
   username: string | null
@@ -9,6 +10,8 @@ interface State {
   roles: string[]
   // Language preference of the user; null = automatic (browser language)
   language: string | null
+  // Clock format; null = automatic (the language decides)
+  timeFormat: TimeFormat | null
 }
 
 export const useProfileStore = defineStore('profile', {
@@ -17,7 +20,8 @@ export const useProfileStore = defineStore('profile', {
     isDemoUser: null,
     userId: null,
     roles: [],
-    language: readCachedPreference()
+    language: readCachedPreference(),
+    timeFormat: timeFormatPreference.value
   }),
   getters: {
     isAdmin: (state) => state.roles.includes('ADMIN')
@@ -29,6 +33,11 @@ export const useProfileStore = defineStore('profile', {
         this.userId = response.id
         this.isDemoUser = response.isDemoUser
         this.roles = response.roles ?? []
+        // Older servers do not return a time format: keep this browser's preference
+        if (response.timeFormat !== undefined) {
+          applyTimeFormatPreference(response.timeFormat)
+          this.timeFormat = timeFormatPreference.value
+        }
         // Older servers do not return a language: keep this browser's preference
         if (response.language !== undefined) {
           this.language = response.language
@@ -45,6 +54,17 @@ export const useProfileStore = defineStore('profile', {
       await applyLanguagePreference(language)
       if (this.userId !== null) {
         await UserService.setProfileLanguage(language)
+      }
+    },
+    /**
+     * Change the clock format (null = automatic). Applied right away and saved on the user profile.
+     * Throws when it could not be saved on the server.
+     */
+    async setTimeFormat(timeFormat: TimeFormat | null) {
+      applyTimeFormatPreference(timeFormat)
+      this.timeFormat = timeFormat
+      if (this.userId !== null) {
+        await UserService.setProfileTimeFormat(timeFormat)
       }
     }
   }

@@ -24,16 +24,6 @@
       </v-card>
     </div>
 
-    <!-- Tips -->
-    <v-card class="tl-tips" elevation="1">
-      <div class="tl-tips-title">{{ t('jobs.timeline.decide') }}</div>
-      <div v-if="!tips.length" class="tl-tip text-medium-emphasis">{{ t('jobs.timeline.noTips') }}</div>
-      <div v-for="(tip, i) in tips" :key="i" class="tl-tip">
-        <span class="sev" :class="tip.severity"/>
-        <span>{{ tip.text }}</span>
-      </div>
-    </v-card>
-
     <!-- Controls -->
     <div class="tl-controls">
       <v-btn-toggle v-model="rangeHours" mandatory divided variant="outlined" density="compact" color="primary">
@@ -44,7 +34,7 @@
 
       <v-checkbox
         v-model="countNight"
-        :label="t('jobs.timeline.countNight', { start: minuteLabel(night.startMinute), end: minuteLabel(night.endMinute) })"
+        :label="t('jobs.timeline.countNight', { start: formatMinuteOfDay(night.startMinute, locale), end: formatMinuteOfDay(night.endMinute, locale) })"
         color="primary"
         density="compact"
         hide-details
@@ -197,12 +187,14 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { PrintQueueService } from '@/backend/print-queue.service'
+import { PrintJobService } from '@/backend/print-job.service'
 import { usePrinterStore } from '@/store/printer.store'
 import { usePrinterStateStore } from '@/store/printer-state.store'
 import { useSettingsStore } from '@/store/settings.store'
 import { useSnackbar } from '@/shared/snackbar.composable'
 import { useQueueSubmit } from '@/shared/queue-submit.composable'
 import { useInvalidateGlobalQueue } from '@/queries/global-queue.query'
+import { formatClock, formatMinuteOfDay } from '@/shared/time-format'
 import {
   DEFAULT_NIGHT_END_MINUTE,
   DEFAULT_NIGHT_START_MINUTE,
@@ -257,7 +249,35 @@ const night = computed(() => ({
 
 const until = computed(() => now.value + rangeHours.value * HOUR)
 
+/** Slicer estimate (seconds) of the file each printer is printing, from its FDM Monster print job */
+const printingFileSeconds = ref(new Map<number, { fileName: string; seconds: number }>())
+
+async function loadPrintingEstimates() {
+  try {
+    const { items } = await PrintJobService.searchJobsPaged({ page: 1, pageSize: 50 })
+    const map = new Map<number, { fileName: string; seconds: number }>()
+    // Newest first: a printer can keep an old job marked printing, its current one wins
+    for (const job of [...items].sort((a, b) => b.id - a.id)) {
+      const seconds = job.metadata?.gcodePrintTimeSeconds
+      if (job.status !== 'PRINTING' || job.printerId == null || !seconds || map.has(job.printerId)) continue
+      map.set(job.printerId, { fileName: job.fileName, seconds })
+    }
+    printingFileSeconds.value = map
+  } catch (e) {
+    console.error('[QueueTimeline] Could not load the printing jobs', e)
+  }
+}
+
+/** The slicer estimate only applies when the job is the file the printer reports now */
+function fileSecondsOf(printerId: number, fileName?: string | null) {
+  const job = printingFileSeconds.value.get(printerId)
+  if (!job) return null
+  const base = (name: string) => name.split('/').pop()
+  return !fileName || base(job.fileName) === base(fileName) ? job.seconds : null
+}
+
 async function loadQueue() {
+  loadPrintingEstimates()
   try {
     // The server pages the queue (200 at most per page)
     const items = []
@@ -296,7 +316,12 @@ function printerNow(printerId: number): PrinterNow {
   if (!printerStateStore.isApiResponding(printerId)) return { kind: 'offline' }
   const payload = printerStateStore.printerJobsById[printerId]
   if (!payload) return { kind: 'idle' }
-  const { minutes } = estimateLeftMinutes(payload.progress?.printTimeLeft, payload.progress?.printTime, payload.progress?.completion)
+  const { minutes } = estimateLeftMinutes(
+    payload.progress?.printTimeLeft,
+    payload.progress?.printTime,
+    payload.progress?.completion,
+    fileSecondsOf(printerId, payload.job?.file?.name) ?? payload.job?.estimatedPrintTime
+  )
   return {
     kind: printerStateStore.isPrinterPaused(printerId) ? 'paused' : 'printing',
     fileName: payload.job?.file?.name || printerStateStore.printingFilePathsByPrinterId[printerId] || '?',
@@ -357,60 +382,6 @@ const offlineNames = computed(() => rows.value.filter((r) => r.now.kind === 'off
 const idleNames = computed(() => rows.value.filter((r) => r.isIdle).map((r) => r.name))
 const idleNightMinutes = computed(() => rows.value.reduce((sum, r) => sum + r.plan.idleNightMinutes, 0))
 
-// Tips to decide what to send next
-const tips = computed(() => {
-  const list: { severity: 'info' | 'night' | 'warn' | 'danger'; text: string }[] = []
-  const nightStartLabel = minuteLabel(night.value.startMinute)
-  for (const row of rows.value) {
-    const jobs = row.plan.blocks.filter((b) => b.kind === 'queued')
-    if (row.now.kind === 'offline') {
-      const count = queue.value.filter((j) => j.printerId === row.printerId).length
-      if (count) list.push({ severity: 'danger', text: t('jobs.timeline.tips.offline', { printer: row.name, count }) })
-      continue
-    }
-    if (row.now.kind === 'paused') {
-      list.push({ severity: 'warn', text: t('jobs.timeline.tips.paused', { printer: row.name }) })
-    }
-    const first = jobs[0]
-    if (row.isIdle && first && first.kind === 'queued') {
-      list.push({ severity: 'info', text: t('jobs.timeline.tips.idleWithQueue', { printer: row.name, file: first.job.fileName, end: clock(first.end) }) })
-    }
-    if (!countNight.value) continue
-    for (const [i, block] of row.plan.blocks.entries()) {
-      if (block.kind !== 'night-gap' || block.start >= until.value) continue
-      if (block.tail && block.start < block.nightStart) {
-        list.push({
-          severity: 'night',
-          text: t('jobs.timeline.tips.freeBeforeNight', {
-            printer: row.name,
-            time: clock(block.start),
-            nightStart: nightStartLabel,
-            room: duration((block.end - block.nightStart) / 60000)
-          })
-        })
-      } else if (block.tail) {
-        list.push({ severity: 'night', text: t('jobs.timeline.tips.endsAtNight', { printer: row.name, time: clock(block.start), wake: clock(block.end) }) })
-      } else {
-        const next = row.plan.blocks[i + 1]
-        if (next?.kind === 'queued') {
-          list.push({
-            severity: 'night',
-            text: t('jobs.timeline.tips.waitsAtNight', {
-              printer: row.name,
-              time: clock(block.start),
-              file: next.job.fileName,
-              wake: clock(block.end),
-              idle: duration((block.end - block.start) / 60000)
-            })
-          })
-        }
-      }
-    }
-  }
-  const order = { danger: 0, warn: 1, info: 2, night: 3 }
-  return list.sort((a, b) => order[a.severity] - order[b.severity])
-})
-
 // Scale
 const span = computed(() => until.value - now.value)
 const x = (t: number) => `${((Math.min(Math.max(t, now.value), until.value) - now.value) / span.value) * 100}%`
@@ -443,7 +414,7 @@ const bands = computed(() => (countNight.value ? nightBands(now.value, until.val
 // Formatting
 function clock(t: number, withDay = true) {
   const date = new Date(t)
-  const time = date.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
+  const time = formatClock(date, locale.value)
   if (!withDay || new Date(now.value).toDateString() === date.toDateString()) return time
   return `${date.toLocaleDateString(locale.value, { weekday: 'short' })} ${time}`
 }
@@ -575,7 +546,6 @@ async function saveNight() {
   gap: 2px;
 }
 .tl-tile .k,
-.tl-tips-title,
 .facts .k {
   font-size: 12px;
   text-transform: uppercase;
@@ -595,32 +565,6 @@ async function saveNight() {
 .night-text {
   color: var(--tl-night-line);
 }
-
-.tl-tips {
-  padding: 8px 0;
-}
-.tl-tips-title {
-  padding: 2px 16px 6px;
-}
-.tl-tip {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  padding: 8px 16px;
-  font-size: 14px;
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.sev {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  transform: translateY(-1px);
-}
-.sev.info { background: rgb(var(--v-theme-primary)); }
-.sev.night { background: var(--tl-night-line); }
-.sev.warn { background: rgb(var(--v-theme-warning)); }
-.sev.danger { background: rgb(var(--v-theme-error)); }
 
 .tl-controls {
   display: flex;

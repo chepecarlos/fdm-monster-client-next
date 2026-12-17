@@ -67,6 +67,17 @@ describe('queue timeline', () => {
     expect(estimateLeftMinutes(null, null, 0)).toEqual({ minutes: null, estimated: true })
   })
 
+  it('prefers the slicer estimate over a printer guess that climbs (OctoPrint without analysis)', () => {
+    // Maomao: Llama 6h23m (22992 s), 903 s printed, OctoPrint says 70941 s left
+    const { minutes, estimated } = estimateLeftMinutes(70941, 903, 1.09, 22992)
+    expect(Math.round(minutes!)).toBe(368)
+    expect(estimated).toBe(true)
+    // Past the slicer estimate, the printer's own time left
+    expect(estimateLeftMinutes(600, 23000, 98, 22992)).toEqual({ minutes: 10, estimated: false })
+    // No time printed yet: the file estimate scaled by the progress
+    expect(Math.round(estimateLeftMinutes(null, null, 0, 22992).minutes!)).toBe(383)
+  })
+
   it('lists the night bands of a range', () => {
     expect(nightBands(at(14, 2), at(15, 12), night)).toEqual([
       { start: at(14, 2), end: at(14, 7) },

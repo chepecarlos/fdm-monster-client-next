@@ -200,6 +200,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { hourCycleOptions } from '@/shared/time-format'
 import { computed, onMounted, ref } from 'vue'
 import { ApiKeyService, SettingsService, UserService } from '@/backend'
 import SettingSection from '@/components/Settings/Shared/SettingSection.vue'
@@ -350,7 +351,7 @@ function dismissCreatedDialog() {
 function formatDate(value: string | Date | null) {
   if (!value) return '—'
   try {
-    return new Date(value).toLocaleString()
+    return new Date(value).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short', ...hourCycleOptions() })
   } catch {
     return String(value)
   }

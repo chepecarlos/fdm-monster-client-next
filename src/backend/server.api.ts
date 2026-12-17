@@ -22,6 +22,7 @@ export class ServerApi {
   static readonly rolesRoute = `${ServerApi.base}/user/roles`
   static readonly userProfileRoute = `${ServerApi.userRoute}/profile`
   static readonly userProfileLanguageRoute = `${ServerApi.userRoute}/profile/language`
+  static readonly userProfileTimeFormatRoute = `${ServerApi.userRoute}/profile/time-format`
   static readonly settingsRoute = `${ServerApi.base}/settings`
   static readonly settingsSensitiveRoute = `${ServerApi.settingsRoute}/sensitive`
   static readonly updateLoginRequiredRoute = `${ServerApi.settingsRoute}/login-required`
