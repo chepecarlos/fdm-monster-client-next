@@ -867,6 +867,31 @@
         "estimated": "Tiempo aproximado: la impresora no da el tiempo restante o el archivo no trae estimación.",
         "sendNow": "Enviar ahora",
         "showQueue": "Ver en la cola"
+      },
+      "before": "Antes",
+      "after": "Después",
+      "noPast": "No",
+      "days": "{n} días",
+      "pastTile": "Últimas {range}",
+      "pastPrinted": "{time} impreso",
+      "pastSub": "{completed} completados · {failed} fallidos o cancelados · {idle} parada",
+      "past": {
+        "result": {
+          "label": "Resultado",
+          "completed": "Completado",
+          "failed": "Falló",
+          "cancelled": "Cancelado",
+          "unknown": "Sin final registrado",
+          "printing": "Imprimiendo"
+        },
+        "started": "Empezó",
+        "ended": "Terminó",
+        "took": "Duró",
+        "slicer": "Laminador",
+        "endEstimated": "La impresora no avisó cuándo terminó: la hora de fin es aproximada (tiempo del laminador o inicio del siguiente trabajo).",
+        "printAgain": "Imprimir de nuevo",
+        "viewJob": "Ver detalles",
+        "noFile": "El archivo ya no está en Archivos"
       }
     },
     "searchByFile": "Buscar por archivo",

@@ -2,6 +2,13 @@
   <div class="queue-timeline">
     <!-- Summary -->
     <div class="tl-totals">
+      <v-card v-if="pastHours" class="tl-tile past" elevation="1">
+        <span class="k">{{ t('jobs.timeline.pastTile', { range: pastRangeLabel }) }}</span>
+        <span class="v">{{ t('jobs.timeline.pastPrinted', { time: duration(past.printedMinutes) }) }}</span>
+        <span class="s">
+          {{ t('jobs.timeline.pastSub', { completed: past.completed, failed: past.failed, idle: duration(past.idleMinutes) }) }}
+        </span>
+      </v-card>
       <v-card class="tl-tile" elevation="1">
         <span class="k">{{ t('jobs.timeline.queue') }}</span>
         <span class="v">{{ t('jobs.timeline.queueValue', { count: queuedCount }) }}</span>
@@ -26,11 +33,24 @@
 
     <!-- Controls -->
     <div class="tl-controls">
-      <v-btn-toggle v-model="rangeHours" mandatory divided variant="outlined" density="compact" color="primary">
-        <v-btn :value="12" size="small">12 h</v-btn>
-        <v-btn :value="24" size="small">24 h</v-btn>
-        <v-btn :value="48" size="small">48 h</v-btn>
-      </v-btn-toggle>
+      <div class="tl-range">
+        <span>{{ t('jobs.timeline.before') }}</span>
+        <v-btn-toggle v-model="pastHours" mandatory divided variant="outlined" density="compact" color="primary">
+          <v-btn :value="0" size="small">{{ t('jobs.timeline.noPast') }}</v-btn>
+          <v-btn :value="12" size="small">12 h</v-btn>
+          <v-btn :value="24" size="small">24 h</v-btn>
+          <v-btn :value="48" size="small">48 h</v-btn>
+          <v-btn :value="168" size="small">{{ t('jobs.timeline.days', { n: 7 }) }}</v-btn>
+        </v-btn-toggle>
+      </div>
+      <div class="tl-range">
+        <span>{{ t('jobs.timeline.after') }}</span>
+        <v-btn-toggle v-model="rangeHours" mandatory divided variant="outlined" density="compact" color="primary">
+          <v-btn :value="12" size="small">12 h</v-btn>
+          <v-btn :value="24" size="small">24 h</v-btn>
+          <v-btn :value="48" size="small">48 h</v-btn>
+        </v-btn-toggle>
+      </div>
 
       <v-checkbox
         v-model="countNight"
@@ -73,8 +93,8 @@
     <!-- Timeline -->
     <v-card class="tl" elevation="1">
       <div v-if="!rows.length" class="pa-6 text-center text-medium-emphasis">{{ t('jobs.timeline.empty') }}</div>
-      <div v-else class="tl-scroll">
-        <div class="tl-inner">
+      <div v-else ref="scrollEl" class="tl-scroll">
+        <div class="tl-inner" :style="{ minWidth: innerMinWidth }">
           <div class="tl-row">
             <div/>
             <div class="tl-scale">
@@ -93,14 +113,29 @@
               <div v-for="tick in hourTicks" :key="tick" class="tl-grid" :style="{ left: x(tick) }"/>
               <template v-for="(block, bi) in row.blocks" :key="bi">
                 <button
-                  v-if="block.kind === 'current' || block.kind === 'paused' || block.kind === 'queued'"
+                  v-if="block.kind === 'past'"
+                  type="button"
+                  class="tl-block past"
+                  :class="[block.result, { estimated: block.estimated }]"
+                  :style="{ left: x(block.start), width: w(block.start, block.end) }"
+                  :aria-pressed="selectedPastKey === `${row.printerId}:${block.jobId}`"
+                  :title="pastTitle(block)"
+                  @click="selectPast(row.printerId, block)"
+                >
+                  <span v-if="block.colors?.length" class="dots">
+                    <i v-for="(c, ci) in block.colors" :key="ci" :style="{ background: c }"/>
+                  </span>
+                  <span class="label">{{ block.fileName }}</span>
+                </button>
+                <button
+                  v-else-if="block.kind === 'current' || block.kind === 'paused' || block.kind === 'queued'"
                   type="button"
                   class="tl-block"
                   :class="blockClass(block)"
                   :style="{ left: x(block.start), width: w(block.start, block.end) }"
                   :aria-pressed="selectedKey === `${row.printerId}:${bi}`"
                   :title="blockTitle(block)"
-                  @click="selectedKey = `${row.printerId}:${bi}`"
+                  @click="selectFuture(`${row.printerId}:${bi}`)"
                 >
                   <span v-if="block.kind === 'queued' && block.job.colors?.length" class="dots">
                     <i v-for="(c, ci) in block.job.colors" :key="ci" :style="{ background: c }"/>
@@ -121,6 +156,13 @@
           </div>
         </div>
       </div>
+      <div v-if="pastHours" class="tl-legend past-legend">
+        <span><i class="lg past completed"/>{{ t('jobs.timeline.past.result.completed') }}</span>
+        <span><i class="lg past failed"/>{{ t('jobs.timeline.past.result.failed') }}</span>
+        <span><i class="lg past cancelled"/>{{ t('jobs.timeline.past.result.cancelled') }}</span>
+        <span><i class="lg past unknown"/>{{ t('jobs.timeline.past.result.unknown') }}</span>
+        <span><i class="lg past printing"/>{{ t('jobs.timeline.past.result.printing') }}</span>
+      </div>
       <div class="tl-legend">
         <span><i class="lg current"/>{{ t('jobs.timeline.legend.printing') }}</span>
         <span><i class="lg queued"/>{{ t('jobs.timeline.legend.queued') }}</span>
@@ -135,7 +177,63 @@
 
     <!-- Detail of the selected block -->
     <v-card class="tl-detail" elevation="1">
-      <div v-if="!selected" class="text-medium-emphasis text-body-2">{{ t('jobs.timeline.detail.hint') }}</div>
+      <template v-if="selectedPast">
+        <div class="text-subtitle-1 font-weight-medium file">{{ selectedPast.block.fileName }}</div>
+        <div class="facts">
+          <div><span class="k">{{ t('jobs.timeline.detail.printer') }}</span><span class="v">{{ selectedPast.printerName }}</span></div>
+          <div>
+            <span class="k">{{ t('jobs.timeline.past.result.label') }}</span>
+            <span class="v"><i class="lg past" :class="selectedPast.block.result"/>{{ pastLabel(selectedPast.block) }}</span>
+          </div>
+          <div><span class="k">{{ t('jobs.timeline.past.started') }}</span><span class="v">{{ clock(selectedPast.block.start) }}</span></div>
+          <div v-if="selectedPast.block.result !== 'printing'">
+            <span class="k">{{ t('jobs.timeline.past.ended') }}</span>
+            <span class="v">{{ approx(selectedPast.block) }}{{ clock(selectedPast.block.end) }}</span>
+          </div>
+          <div>
+            <span class="k">{{ t('jobs.timeline.past.took') }}</span>
+            <span class="v">{{ approx(selectedPast.block) }}{{ duration(selectedPast.realMinutes) }}</span>
+          </div>
+          <div v-if="selectedPast.block.estimateSeconds">
+            <span class="k">{{ t('jobs.timeline.past.slicer') }}</span>
+            <span class="v">
+              {{ duration(selectedPast.block.estimateSeconds / 60) }}
+              <small v-if="selectedPast.vsSlicer !== null && Math.abs(selectedPast.vsSlicer) >= 1" class="text-medium-emphasis">
+                ({{ selectedPast.vsSlicer > 0 ? '+' : '−' }}{{ duration(Math.abs(selectedPast.vsSlicer)) }})
+              </small>
+            </span>
+          </div>
+          <div v-if="selectedPast.block.grams || selectedPast.block.colors?.length">
+            <span class="k">{{ t('jobs.timeline.detail.filament') }}</span>
+            <span class="v">
+              <i v-for="(c, ci) in selectedPast.block.colors ?? []" :key="ci" class="dot" :style="{ background: c }"/>
+              {{ selectedPast.block.grams ? `${selectedPast.block.grams.toFixed(1)} g` : '' }}
+            </span>
+          </div>
+        </div>
+        <div v-if="selectedPast.block.estimated" class="text-caption text-medium-emphasis">
+          {{ t('jobs.timeline.past.endEstimated') }}
+        </div>
+        <div class="d-flex ga-2 flex-wrap align-center">
+          <v-btn
+            color="primary"
+            size="small"
+            prepend-icon="replay"
+            :disabled="!selectedPast.block.fileStorageId"
+            data-testid="timeline-print-again"
+            @click="printAgain"
+          >
+            {{ t('jobs.timeline.past.printAgain') }}
+          </v-btn>
+          <v-btn size="small" variant="outlined" prepend-icon="info" @click="viewJob">
+            {{ t('jobs.timeline.past.viewJob') }}
+          </v-btn>
+          <span v-if="!selectedPast.block.fileStorageId" class="text-caption text-medium-emphasis">
+            {{ t('jobs.timeline.past.noFile') }}
+          </span>
+        </div>
+      </template>
+      <div v-else-if="!selected" class="text-medium-emphasis text-body-2">{{ t('jobs.timeline.detail.hint') }}</div>
       <template v-else>
         <div class="text-subtitle-1 font-weight-medium file">{{ selected.fileName }}</div>
         <div class="facts">
@@ -180,11 +278,18 @@
         </div>
       </template>
     </v-card>
+
+    <QueueFileDialog
+      v-model="reprintOpen"
+      :file="reprintFile"
+      :preselect-printer-ids="reprintPrinters"
+      @queued="onReprinted"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { PrintQueueService } from '@/backend/print-queue.service'
 import { PrintJobService } from '@/backend/print-job.service'
@@ -195,12 +300,19 @@ import { useSnackbar } from '@/shared/snackbar.composable'
 import { useQueueSubmit } from '@/shared/queue-submit.composable'
 import { useInvalidateGlobalQueue } from '@/queries/global-queue.query'
 import { formatClock, formatMinuteOfDay } from '@/shared/time-format'
+import QueueFileDialog from '@/components/Files/QueueFileDialog.vue'
+import { useDialog } from '@/shared/dialog.composable'
+import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
+import type { PrintJobDto } from '@/backend/print-job.service'
 import {
   DEFAULT_NIGHT_END_MINUTE,
   DEFAULT_NIGHT_START_MINUTE,
   estimateLeftMinutes,
   nightBands,
+  pastBlocks,
+  pastSummary,
   planPrinter,
+  type PastBlock,
   type PrinterNow,
   type PrinterPlan,
   type TimelineBlock,
@@ -248,6 +360,63 @@ const night = computed(() => ({
 }))
 
 const until = computed(() => now.value + rangeHours.value * HOUR)
+
+// The past: what every printer printed before now. Remembered per browser; 0 = only the future.
+const PAST_OPTIONS = [0, 12, 24, 48, 168]
+const pastHours = ref(readPastHours())
+function readPastHours() {
+  try {
+    const value = Number(localStorage.getItem('queueTimeline.pastHours') ?? 24)
+    return PAST_OPTIONS.includes(value) ? value : 24
+  } catch {
+    return 24
+  }
+}
+watch(pastHours, (value) => {
+  try {
+    localStorage.setItem('queueTimeline.pastHours', String(value))
+  } catch {
+    // Storage blocked: the choice lasts until the page closes
+  }
+  loadPast()
+  scrollToNow()
+})
+const from = computed(() => now.value - pastHours.value * HOUR)
+
+const pastJobs = ref<PrintJobDto[]>([])
+let pastLoadedAt = 0
+async function loadPast() {
+  if (!pastHours.value) {
+    pastJobs.value = []
+    return
+  }
+  try {
+    // A long print that ends in the range may have started a day earlier
+    const since = new Date(from.value - 2 * 24 * HOUR).toISOString().slice(0, 10)
+    const items: PrintJobDto[] = []
+    for (let page = 1; page <= 5; page++) {
+      const response = await PrintJobService.searchJobsPaged({ startDate: since, page, pageSize: 200 })
+      items.push(...response.items)
+      if (page >= response.pages) break
+    }
+    pastJobs.value = items
+    pastLoadedAt = Date.now()
+  } catch (e) {
+    console.error('[QueueTimeline] Could not load the past print jobs', e)
+  }
+}
+
+// Wide ranges get a scrollable timeline; it opens with "now" in view
+const totalHours = computed(() => pastHours.value + rangeHours.value)
+const innerMinWidth = computed(() => (totalHours.value > 72 ? `${totalHours.value * 24}px` : undefined))
+const scrollEl = ref<HTMLElement | null>(null)
+async function scrollToNow() {
+  await nextTick()
+  const el = scrollEl.value
+  if (!el || el.scrollWidth <= el.clientWidth) return
+  const fraction = (now.value - from.value) / (until.value - from.value)
+  el.scrollLeft = Math.max(0, fraction * el.scrollWidth - el.clientWidth * 0.6)
+}
 
 /** Slicer estimate (seconds) of the file each printer is printing, from its FDM Monster print job */
 const printingFileSeconds = ref(new Map<number, { fileName: string; seconds: number }>())
@@ -302,10 +471,13 @@ async function loadQueue() {
 
 let refreshTimer: ReturnType<typeof setInterval> | undefined
 onMounted(async () => {
-  await loadQueue()
+  await Promise.all([loadQueue(), loadPast()])
+  scrollToNow()
   refreshTimer = setInterval(() => {
     now.value = Date.now()
     loadQueue()
+    // The history changes slowly and costs more to load
+    if (Date.now() - pastLoadedAt > 2 * 60 * 1000) loadPast()
   }, 30 * 1000)
 })
 onBeforeUnmount(() => clearInterval(refreshTimer))
@@ -330,6 +502,8 @@ function printerNow(printerId: number): PrinterNow {
   }
 }
 
+type RowBlock = TimelineBlock | PastBlock
+
 interface Row {
   printerId: number
   name: string
@@ -337,7 +511,8 @@ interface Row {
   plan: PrinterPlan
   isIdle: boolean
   subtitle: string
-  blocks: TimelineBlock[]
+  past: PastBlock[]
+  blocks: RowBlock[]
 }
 
 const rows = computed<Row[]>(() => {
@@ -361,9 +536,13 @@ const rows = computed<Row[]>(() => {
         plan,
         isIdle,
         subtitle,
-        blocks: plan.blocks.filter((b) => b.end > now.value && b.start < until.value)
+        past: pastBlocks(pastJobs.value, printer.id, from.value, now.value),
+        blocks: [] as RowBlock[]
       }
     })
+  for (const row of list) {
+    row.blocks = [...row.past, ...row.plan.blocks.filter((b) => b.end > now.value && b.start < until.value)]
+  }
   return list.sort((a, b) =>
     sortBy.value === 'name'
       ? a.name.localeCompare(b.name)
@@ -380,20 +559,28 @@ const allDoneAt = computed(() => {
 })
 const offlineNames = computed(() => rows.value.filter((r) => r.now.kind === 'offline').map((r) => r.name))
 const idleNames = computed(() => rows.value.filter((r) => r.isIdle).map((r) => r.name))
+const past = computed(() => pastSummary(rows.value.map((r) => r.past), from.value, now.value))
+const pastRangeLabel = computed(() => (pastHours.value >= 168 ? t('jobs.timeline.days', { n: pastHours.value / 24 }) : `${pastHours.value} h`))
 const idleNightMinutes = computed(() => rows.value.reduce((sum, r) => sum + r.plan.idleNightMinutes, 0))
 
 // Scale
-const span = computed(() => until.value - now.value)
-const x = (t: number) => `${((Math.min(Math.max(t, now.value), until.value) - now.value) / span.value) * 100}%`
+const span = computed(() => until.value - from.value)
+const x = (t: number) => `${((Math.min(Math.max(t, from.value), until.value) - from.value) / span.value) * 100}%`
 const w = (a: number, b: number) =>
-  `${Math.max(0, ((Math.min(b, until.value) - Math.max(a, now.value)) / span.value) * 100)}%`
+  `${Math.max(0, ((Math.min(b, until.value) - Math.max(a, from.value)) / span.value) * 100)}%`
 
-const tickStepHours = computed(() => (rangeHours.value <= 12 ? 1 : rangeHours.value <= 24 ? 2 : 6))
+const tickStepHours = computed(() => {
+  const hours = totalHours.value
+  if (hours <= 12) return 1
+  if (hours <= 36) return 2
+  if (hours <= 72) return 4
+  return 6
+})
 const hourTicks = computed(() => {
   const list: number[] = []
   const step = tickStepHours.value
-  // First whole hour after now that falls on the step (00:00, 02:00, ...)
-  const d = new Date(now.value)
+  // First whole hour after the start that falls on the step (00:00, 02:00, ...)
+  const d = new Date(from.value)
   d.setMinutes(0, 0, 0)
   d.setHours(d.getHours() + 1)
   while (d.getHours() % step !== 0) d.setHours(d.getHours() + 1)
@@ -402,14 +589,14 @@ const hourTicks = computed(() => {
 })
 const ticks = computed(() => {
   const list = hourTicks.value.map((at) => ({ at, label: clock(at, false), day: false }))
-  const d = new Date(now.value)
+  const d = new Date(from.value)
   d.setHours(24, 0, 0, 0)
   for (let t = d.getTime(); t <= until.value; t += 24 * HOUR) {
     list.push({ at: t + 1, label: new Date(t).toLocaleDateString(locale.value, { weekday: 'short', day: 'numeric' }), day: true })
   }
   return list
 })
-const bands = computed(() => (countNight.value ? nightBands(now.value, until.value, night.value) : []))
+const bands = computed(() => (countNight.value ? nightBands(from.value, until.value, night.value) : []))
 
 // Formatting
 function clock(t: number, withDay = true) {
@@ -428,7 +615,7 @@ function duration(minutes: number) {
 function minuteLabel(minute: number) {
   return `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`
 }
-const approx = (block: TimelineBlock) => ('estimated' in block && block.estimated ? '~' : '')
+const approx = (block: TimelineBlock | PastBlock) => ('estimated' in block && block.estimated ? '~' : '')
 
 function blockClass(block: TimelineBlock) {
   if (block.kind === 'queued') return { queued: true, wait: block.waitsForSend, 'queued-offline': block.offline }
@@ -459,9 +646,9 @@ const selected = computed(() => {
   if (!selectedKey.value) return null
   const [printerId, index] = selectedKey.value.split(':').map(Number)
   const row = rows.value.find((r) => r.printerId === printerId)
-  const block = row?.blocks[index]
+  const block = row?.blocks[index] as TimelineBlock | undefined
   if (!row || !block || (block.kind !== 'current' && block.kind !== 'paused' && block.kind !== 'queued')) return null
-  const before = row.blocks[index - 1]
+  const before = row.blocks[index - 1] as TimelineBlock | undefined
   const state =
     block.kind === 'queued'
       ? t(block.offline ? 'jobs.timeline.detail.positionOffline' : 'jobs.timeline.detail.position', { position: block.position })
@@ -477,6 +664,61 @@ const selected = computed(() => {
     waitedAtNight: block.kind === 'queued' && before?.kind === 'night-gap' ? (before.end - before.start) / 60000 : 0
   }
 })
+
+// Selected past job: kept by job id, so it survives a reload of the history
+const selectedPastKey = ref<string | null>(null)
+function selectFuture(key: string) {
+  selectedPastKey.value = null
+  selectedKey.value = key
+}
+function selectPast(printerId: number, block: PastBlock) {
+  selectedKey.value = null
+  selectedPastKey.value = `${printerId}:${block.jobId}`
+}
+const selectedPast = computed(() => {
+  if (!selectedPastKey.value) return null
+  const [printerId, jobId] = selectedPastKey.value.split(':').map(Number)
+  const row = rows.value.find((r) => r.printerId === printerId)
+  const block = row?.past.find((b) => b.jobId === jobId)
+  if (!row || !block) return null
+  const realMinutes = (block.end - block.start) / 60000
+  return {
+    printerId,
+    printerName: row.name,
+    block,
+    realMinutes,
+    // Real time against the slicer estimate, for a finished print with a known end
+    vsSlicer:
+      block.result === 'completed' && !block.estimated && block.estimateSeconds
+        ? realMinutes - block.estimateSeconds / 60
+        : null
+  }
+})
+const pastLabel = (block: PastBlock) => t(`jobs.timeline.past.result.${block.result}`)
+function pastTitle(block: PastBlock) {
+  return `${block.fileName} · ${pastLabel(block)} · ${clock(block.start)}–${approx(block)}${clock(block.end)}`
+}
+
+// Print a past job again: the queue dialog of File Storage, with its printer checked. A new job is created from
+// the stored file, the past job stays in the history.
+const reprintOpen = ref(false)
+const reprintFile = ref<{ fileStorageId: string; fileName: string; metadata?: undefined } | null>(null)
+const reprintPrinters = ref<number[]>([])
+function printAgain() {
+  const s = selectedPast.value
+  if (!s?.block.fileStorageId) return
+  reprintFile.value = { fileStorageId: s.block.fileStorageId, fileName: s.block.fileName }
+  reprintPrinters.value = [s.printerId]
+  reprintOpen.value = true
+}
+async function onReprinted() {
+  await loadQueue()
+}
+
+const jobDetailsDialog = useDialog(DialogName.PrintJobDetailsDialog)
+function viewJob() {
+  if (selectedPast.value) jobDetailsDialog.openDialog({ jobId: selectedPast.value.block.jobId })
+}
 
 async function sendNow() {
   const s = selected.value
@@ -561,11 +803,21 @@ async function saveNight() {
   font-size: 12.5px;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
+.tl-tile.past .v {
+  color: rgb(var(--v-theme-success));
+}
 .tl-tile.night .v,
 .night-text {
   color: var(--tl-night-line);
 }
 
+.tl-range {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
 .tl-controls {
   display: flex;
   gap: 12px;
@@ -738,6 +990,44 @@ async function saveNight() {
 }
 button.tl-block {
   cursor: pointer;
+}
+/* The past: what was printed, colored by how it ended */
+.tl-block.past,
+.lg.past {
+  border: 1px solid transparent;
+}
+.tl-block.past {
+  opacity: 0.85;
+}
+.tl-block.past.completed,
+.lg.past.completed {
+  background: rgba(var(--v-theme-success), 0.35);
+  border-color: rgba(var(--v-theme-success), 0.7);
+}
+.tl-block.past.failed,
+.lg.past.failed {
+  background: rgba(var(--v-theme-error), 0.35);
+  border-color: rgb(var(--v-theme-error));
+}
+.tl-block.past.cancelled,
+.lg.past.cancelled {
+  background: rgba(var(--v-theme-warning), 0.25);
+  border-color: rgba(var(--v-theme-warning), 0.8);
+}
+.tl-block.past.unknown,
+.lg.past.unknown {
+  background: repeating-linear-gradient(45deg, rgba(var(--v-theme-on-surface), 0.12) 0 6px, transparent 6px 12px);
+  border-color: rgba(var(--v-theme-on-surface), 0.35);
+}
+.tl-block.past.printing,
+.lg.past.printing {
+  background: rgba(var(--v-theme-success), 0.6);
+}
+.tl-block.past.estimated {
+  border-style: dashed;
+}
+.facts .lg {
+  margin-right: 6px;
 }
 button.tl-block[aria-pressed='true'] {
   outline: 2px solid rgb(var(--v-theme-on-surface));

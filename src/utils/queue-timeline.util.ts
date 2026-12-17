@@ -196,3 +196,132 @@ export function nightBands(from: number, until: number, night: Night) {
   }
   return bands
 }
+
+// ---------- Past: what each printer printed ----------
+
+export type PastResult = 'completed' | 'failed' | 'cancelled' | 'unknown' | 'printing'
+
+/** A print job as the history needs it (a subset of the print job DTO) */
+export interface PastJobInput {
+  id: number
+  printerId: number | null
+  fileName: string
+  status: string
+  statusReason?: string | null
+  startedAt: string | Date | null
+  endedAt: string | Date | null
+  updatedAt?: string | Date | null
+  metadata?: { gcodePrintTimeSeconds?: number | null; filamentUsedGrams?: number | null; totalFilamentUsedGrams?: number | null } | null
+  filamentColors?: string[] | null
+  fileStorageId?: string | null
+  matchedFileStorageId?: string | null
+}
+
+export interface PastBlock {
+  kind: 'past'
+  start: number
+  end: number
+  jobId: number
+  fileName: string
+  result: PastResult
+  /** The printer never reported the end: it is estimated (slicer time, next job or last update) */
+  estimated: boolean
+  /** Slicer estimate of the whole print in seconds */
+  estimateSeconds: number | null
+  grams: number | null
+  colors: string[] | null
+  /** Stored file to print it again; null when the file is no longer in File Storage */
+  fileStorageId: string | null
+}
+
+/** Jobs that end within this time are leftovers (a print cancelled right away, an old event storm): not drawn */
+export const MIN_PAST_JOB_MS = 60 * 1000
+
+export function pastResult(status: string, reason?: string | null): PastResult {
+  if (status === 'COMPLETED') return 'completed'
+  if (status === 'CANCELLED') return 'cancelled'
+  if (status === 'PRINTING') return 'printing'
+  if (status === 'FAILED') return /cancel/i.test(reason ?? '') ? 'cancelled' : 'failed'
+  return 'unknown'
+}
+
+const time = (value: string | Date | null | undefined) => (value ? new Date(value).getTime() : null)
+
+/**
+ * Blocks of a printer between `from` and `now`, oldest first. A block never runs into the next one: a job whose end
+ * was missed ends at the latest when the next job of that printer started.
+ */
+export function pastBlocks(jobs: PastJobInput[], printerId: number, from: number, now: number): PastBlock[] {
+  const own = jobs
+    .filter((job) => job.printerId === printerId && job.startedAt && job.status !== 'QUEUED' && job.status !== 'PENDING')
+    .map((job) => ({ job, start: time(job.startedAt)! }))
+    .sort((a, b) => a.start - b.start)
+
+  const blocks: PastBlock[] = []
+  own.forEach(({ job, start }, index) => {
+    const result = pastResult(job.status, job.statusReason)
+    const estimateSeconds = job.metadata?.gcodePrintTimeSeconds ?? null
+    const ended = time(job.endedAt)
+    let end: number
+    let estimated = false
+    if (result === 'printing') {
+      end = now
+    } else if (ended) {
+      end = ended
+    } else {
+      estimated = true
+      end = estimateSeconds ? start + estimateSeconds * 1000 : (time(job.updatedAt) ?? start)
+    }
+    const next = own[index + 1]
+    if (next && next.start < end) {
+      end = next.start
+      if (result !== 'printing') estimated = true
+    }
+    end = Math.min(end, now)
+    if (end - start < MIN_PAST_JOB_MS && result !== 'printing') return
+    if (end <= from || start >= now) return
+    blocks.push({
+      kind: 'past',
+      start,
+      end,
+      jobId: job.id,
+      fileName: job.fileName,
+      result,
+      estimated,
+      estimateSeconds,
+      grams: job.metadata?.totalFilamentUsedGrams ?? job.metadata?.filamentUsedGrams ?? null,
+      colors: job.filamentColors ?? null,
+      fileStorageId: job.fileStorageId ?? job.matchedFileStorageId ?? null
+    })
+  })
+  return blocks
+}
+
+export interface PastSummary {
+  /** Minutes printed between `from` and `now` (every printer) */
+  printedMinutes: number
+  completed: number
+  failed: number
+  /** Minutes the printers stood still between `from` and `now` (every printer) */
+  idleMinutes: number
+}
+
+export function pastSummary(blocksByPrinter: PastBlock[][], from: number, now: number): PastSummary {
+  let printed = 0
+  let completed = 0
+  let failed = 0
+  for (const blocks of blocksByPrinter) {
+    for (const block of blocks) {
+      printed += Math.min(block.end, now) - Math.max(block.start, from)
+      if (block.result === 'completed') completed++
+      if (block.result === 'failed' || block.result === 'cancelled') failed++
+    }
+  }
+  const total = blocksByPrinter.length * (now - from)
+  return {
+    printedMinutes: printed / MINUTE,
+    completed,
+    failed,
+    idleMinutes: Math.max(0, total - printed) / MINUTE
+  }
+}

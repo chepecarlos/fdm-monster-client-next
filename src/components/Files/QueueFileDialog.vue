@@ -127,7 +127,9 @@ import { filterPrinters } from '@/utils/printer-search.util'
 
 interface Props {
   modelValue: boolean
-  file: FileMetadata | null
+  file: Pick<FileMetadata, 'fileStorageId' | 'fileName' | 'metadata'> | null
+  // Printers checked when the dialog opens (print a past job again on its printer)
+  preselectPrinterIds?: number[]
 }
 
 interface Emits {
@@ -163,7 +165,9 @@ watch(
   () => props.modelValue,
   (isOpen) => {
     if (isOpen) {
-      selectedPrinters.value = []
+      selectedPrinters.value = (props.preselectPrinterIds ?? []).filter((id) =>
+        availablePrinters.value.some((p) => p.id === id)
+      )
       search.value = ''
     }
   }
