@@ -272,7 +272,9 @@
       "queueTo": "Queue to {n} Printer | Queue to {n} Printers",
       "queued": "Queued file to {n} printer | Queued file to {n} printers",
       "someFailed": "Failed to queue to {n} printer(s)",
-      "failed": "Failed to queue file"
+      "failed": "Failed to queue file",
+      "search": "Search printer",
+      "noMatches": "No printer matches \"{search}\""
     },
     "thumbnail": {
       "title": "File Thumbnail",

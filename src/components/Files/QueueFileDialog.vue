@@ -17,15 +17,30 @@
         />
       </v-card-title>
 
-      <v-divider />
-
-      <!-- Only the printer list scrolls: the title and the queue button always stay visible -->
-      <v-card-text>
-        <div class="mb-4">
+      <div class="px-6 pb-3">
+        <div class="text-truncate" :title="file.metadata?._originalFileName || file.fileName">
           <strong>{{ t('files.queue.file') }}:</strong>
           {{ file.metadata?._originalFileName || file.fileName }}
         </div>
+        <v-text-field
+          v-if="showSearch"
+          v-model="search"
+          :placeholder="t('files.queue.search')"
+          prepend-inner-icon="search"
+          density="compact"
+          variant="outlined"
+          clearable
+          hide-details
+          autofocus
+          class="mt-3"
+          data-testid="queue-printer-search"
+        />
+      </div>
 
+      <v-divider />
+
+      <!-- Only the printer list scrolls: the title, the search and the queue button always stay visible -->
+      <v-card-text>
         <v-alert
           type="info"
           variant="tonal"
@@ -36,7 +51,7 @@
 
         <v-list density="compact">
           <v-list-item
-            v-for="printer in availablePrinters"
+            v-for="printer in visiblePrinters"
             :key="printer.id"
             @click="togglePrinterSelection(printer.id)"
           >
@@ -57,6 +72,13 @@
             </v-list-item-subtitle>
           </v-list-item>
         </v-list>
+
+        <div
+          v-if="availablePrinters.length && !visiblePrinters.length"
+          class="text-medium-emphasis text-center py-4"
+        >
+          {{ t('files.queue.noMatches', { search }) }}
+        </div>
 
         <v-alert
           v-if="availablePrinters.length === 0"
@@ -101,6 +123,7 @@ import { usePrinterStore } from '@/store/printer.store'
 import { useSnackbar } from '@/shared/snackbar.composable'
 import { getPrinterTypeName } from '@/shared/printer-types.constants'
 import { useInvalidateGlobalQueue } from '@/queries/global-queue.query'
+import { filterPrinters } from '@/utils/printer-search.util'
 
 interface Props {
   modelValue: boolean
@@ -127,12 +150,21 @@ const availablePrinters = computed(() => {
   return printerStore.printers.filter((p) => p.enabled)
 })
 
-// Reset selections when dialog opens with a new file
+// Search by printer name or type, ignoring case and accents. Only shown when the list gets long.
+const SEARCH_FROM = 6
+const search = ref<string | null>('')
+const showSearch = computed(() => availablePrinters.value.length >= SEARCH_FROM)
+const visiblePrinters = computed(() =>
+  filterPrinters(availablePrinters.value, search.value, (p) => getPrinterTypeName(p.printerType))
+)
+
+// Reset selections and search when dialog opens with a new file
 watch(
   () => props.modelValue,
   (isOpen) => {
     if (isOpen) {
       selectedPrinters.value = []
+      search.value = ''
     }
   }
 )
