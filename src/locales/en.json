@@ -867,6 +867,31 @@
         "estimated": "Approximate time: the printer gives no time left or the file has no estimate.",
         "sendNow": "Send now",
         "showQueue": "Show in the queue"
+      },
+      "before": "Before",
+      "after": "After",
+      "noPast": "No",
+      "days": "{n} days",
+      "pastTile": "Last {range}",
+      "pastPrinted": "{time} printed",
+      "pastSub": "{completed} completed · {failed} failed or cancelled · {idle} idle",
+      "past": {
+        "result": {
+          "label": "Result",
+          "completed": "Completed",
+          "failed": "Failed",
+          "cancelled": "Cancelled",
+          "unknown": "No recorded end",
+          "printing": "Printing"
+        },
+        "started": "Started",
+        "ended": "Ended",
+        "took": "Took",
+        "slicer": "Slicer",
+        "endEstimated": "The printer did not report when it ended: the end time is approximate (slicer time or start of the next job).",
+        "printAgain": "Print again",
+        "viewJob": "View details",
+        "noFile": "The file is no longer in File Storage"
       }
     },
     "searchByFile": "Search by file",
