@@ -272,7 +272,9 @@
       "queueTo": "Agregar a {n} impresora | Agregar a {n} impresoras",
       "queued": "Archivo agregado a la cola de {n} impresora | Archivo agregado a la cola de {n} impresoras",
       "someFailed": "No se pudo agregar a la cola de {n} impresora(s)",
-      "failed": "No se pudo agregar el archivo a la cola"
+      "failed": "No se pudo agregar el archivo a la cola",
+      "search": "Buscar impresora",
+      "noMatches": "Ninguna impresora coincide con \"{search}\""
     },
     "thumbnail": {
       "title": "Miniatura del archivo",
