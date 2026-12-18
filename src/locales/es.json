@@ -658,7 +658,8 @@
       "tags": "Etiquetas",
       "cameras": "Cámaras",
       "actions": "Acciones",
-      "socketUpdate": "Última actualización"
+      "socketUpdate": "Última actualización",
+      "model": "Modelo"
     },
     "tagAdded": "Etiqueta agregada a la impresora",
     "tagRemoved": "Etiqueta quitada de la impresora",
