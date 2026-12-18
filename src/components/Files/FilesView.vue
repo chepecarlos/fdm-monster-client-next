@@ -918,10 +918,7 @@ const uploadFiles = async (filesToUpload: File[]) => {
     const file = filesToUpload[i]
     try {
       // Upload to the file upload endpoint using service
-      const uploaded = await FileStorageService.uploadFile(file)
-      if (currentFolder.value && uploaded?.fileStorageId) {
-        await FileStorageService.moveFiles([uploaded.fileStorageId], currentFolder.value)
-      }
+      await FileStorageService.uploadFile(file, currentFolder.value || undefined)
 
       uploadProgress.value[i].percent = 100
       snackbar.info(t('files.upload.uploaded', { name: file.name }))
