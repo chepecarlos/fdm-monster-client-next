@@ -98,6 +98,10 @@
             {{ item.name || item.printerURL }}
           </v-chip>
         </template>
+        <template #item.printerModel="{ item }">
+          <span v-if="item.printerModel">{{ item.printerModel }}</span>
+          <span v-else class="text-caption text-medium-emphasis">—</span>
+        </template>
         <template #item.floor="{ item }">
           <div class="d-flex align-center ga-1">
             <v-chip
@@ -365,6 +369,7 @@ const tableHeaders = computed(
       { title: t('printers.headers.enabled'), key: 'enabled' },
       { title: t('printers.headers.type'), key: 'printerType' },
       { title: t('printers.headers.name'), align: 'start', sortable: true, key: 'name' },
+      { title: t('printers.headers.model'), align: 'start', sortable: true, key: 'printerModel' },
       { title: t('printers.headers.floor'), key: 'floor', sortable: false },
       { title: t('printers.headers.tags'), key: 'group', sortable: true },
       { title: t('printers.headers.cameras'), key: 'cameras', sortable: false },

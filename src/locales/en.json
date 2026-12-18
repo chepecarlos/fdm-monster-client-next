@@ -658,7 +658,8 @@
       "tags": "Tags",
       "cameras": "Cameras",
       "actions": "Actions",
-      "socketUpdate": "Socket Update"
+      "socketUpdate": "Socket Update",
+      "model": "Model"
     },
     "tagAdded": "Added printer to tag",
     "tagRemoved": "Removed printer from tag",
