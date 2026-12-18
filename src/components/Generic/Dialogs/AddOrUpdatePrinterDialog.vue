@@ -95,6 +95,17 @@
               </v-col>
             </v-row>
 
+            <v-combobox
+              v-model="formData.printerModel"
+              :items="modelSuggestions"
+              class="ma-1"
+              clearable
+              :label="t('printerDialog.model')"
+              :hint="t('printerDialog.modelHint')"
+              persistent-hint
+              data-testid="printer-model"
+            />
+
             <v-text-field
               v-model="formData.printerURL"
               class="ma-1"
@@ -261,6 +272,7 @@ import {
 import PrinterChecksPanel from "@/components/Generic/Dialogs/PrinterChecksPanel.vue";
 import { useFloorStore } from "@/store/floor.store";
 import { captureException } from "@sentry/vue";
+import { FileStorageService } from "@/backend/file-storage.service";
 
 const { t } = useI18n()
 
@@ -282,6 +294,28 @@ const formData = ref(getDefaultCreatePrinter());
 const duplicatingPrinter = ref(false);
 const isDuplicating = ref(false);
 const duplicatedFromName = ref<string | null>(null);
+
+// Models the slicer wrote in the stored files, plus the ones already set on other printers
+const fileModels = ref<string[]>([]);
+const modelSuggestions = computed(() => {
+  const models = new Set<string>(fileModels.value);
+  printersStore.printers.forEach((p) => p.printerModel && models.add(p.printerModel));
+  return [...models].sort((a, b) => a.localeCompare(b));
+});
+
+async function loadFileModels() {
+  try {
+    const { files } = await FileStorageService.listFiles();
+    const models = new Set<string>();
+    files.forEach((f) => {
+      const model = String(f.metadata?.printerModel ?? "").trim();
+      if (model) models.add(model);
+    });
+    fileModels.value = [...models];
+  } catch {
+    // Suggestions are optional: the field still accepts any text
+  }
+}
 
 const serviceTypes = computed(() => {
   if (featureStore.hasFeature("multiplePrinterServices")) {
@@ -349,6 +383,7 @@ const printerId = computed(() => {
 });
 
 async function onDialogOpened() {
+  void loadFileModels();
   await featureStore.loadFeatures();
 
   // Reset duplication state when dialog opens

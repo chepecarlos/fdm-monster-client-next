@@ -274,7 +274,11 @@
       "someFailed": "Failed to queue to {n} printer(s)",
       "failed": "Failed to queue file",
       "search": "Search printer",
-      "noMatches": "No printer matches \"{search}\""
+      "noMatches": "No printer matches \"{search}\"",
+      "fileFor": "File for {model}",
+      "matches": "Matches",
+      "fileForTooltip": "The file was sliced for {model} and this printer is {printer}",
+      "matchesTooltip": "The file was sliced for this machine ({model})"
     },
     "thumbnail": {
       "title": "File Thumbnail",
@@ -526,7 +530,9 @@
     "created": "Printer {name} created",
     "updated": "Printer {name} updated",
     "connectionTests": "Connection Tests",
-    "noTestResults": "No test results yet"
+    "noTestResults": "No test results yet",
+    "model": "Machine model",
+    "modelHint": "Pick the model the slicer writes (e.g. COREONE, Snapmaker U1) to get a warning when a file is for another machine"
   },
   "maintenanceDialog": {
     "title": "Create Maintenance Log",

@@ -8,6 +8,7 @@ export const getDefaultCreatePrinter = (): PreCreatePrinter => ({
   password: "",
   printerURL: "",
   printerType: 0,
+  printerModel: null,
   enabled: true,
 });
 
@@ -20,6 +21,7 @@ export interface PreCreatePrinter {
   apiKey: string;
   username: string;
   password: string;
+  printerModel: string | null;
 }
 
 export interface CreatePrinter {
@@ -31,4 +33,5 @@ export interface CreatePrinter {
   apiKey: string;
   username: string;
   password: string;
+  printerModel: string | null;
 }
