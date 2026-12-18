@@ -103,8 +103,12 @@ export class FileStorageService extends BaseService {
     return this.post(path, {})
   }
 
-  static async uploadFile(file: File): Promise<any> {
+  // folder: virtual folder to upload into; a file with the same name in that folder is replaced (like OctoPrint)
+  static async uploadFile(file: File, folder?: string): Promise<any> {
     const formData = new FormData()
+    if (folder) {
+      formData.append('path', folder)
+    }
     formData.append('file', file)
 
     const path = '/api/v2/file-storage/upload'
