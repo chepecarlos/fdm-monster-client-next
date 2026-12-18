@@ -1,6 +1,7 @@
 export interface PrinterDto {
   id: number
   printerType: number
+  printerModel?: string | null
   correlationToken?: string
   enabled: boolean
   dateAdded: number
