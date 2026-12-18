@@ -68,8 +68,36 @@
               {{ printer.name }}
             </v-list-item-title>
             <v-list-item-subtitle>
-              {{ getPrinterTypeName(printer.printerType) }}
+              {{ printerSubtitle(printer) }}
             </v-list-item-subtitle>
+            <template #append>
+              <v-chip
+                v-if="modelMatch(printer) === 'match'"
+                color="success"
+                size="small"
+                variant="tonal"
+                prepend-icon="check"
+                data-testid="queue-model-match"
+              >
+                {{ t('files.queue.matches') }}
+                <v-tooltip activator="parent" location="top">
+                  {{ t('files.queue.matchesTooltip', { model: fileModel }) }}
+                </v-tooltip>
+              </v-chip>
+              <v-chip
+                v-else-if="modelMatch(printer) === 'mismatch'"
+                color="warning"
+                size="small"
+                variant="tonal"
+                prepend-icon="warning"
+                data-testid="queue-model-mismatch"
+              >
+                {{ t('files.queue.fileFor', { model: fileModel }) }}
+                <v-tooltip activator="parent" location="top">
+                  {{ t('files.queue.fileForTooltip', { model: fileModel, printer: printer.printerModel }) }}
+                </v-tooltip>
+              </v-chip>
+            </template>
           </v-list-item>
         </v-list>
 
@@ -124,6 +152,8 @@ import { useSnackbar } from '@/shared/snackbar.composable'
 import { getPrinterTypeName } from '@/shared/printer-types.constants'
 import { useInvalidateGlobalQueue } from '@/queries/global-queue.query'
 import { filterPrinters } from '@/utils/printer-search.util'
+import { matchPrinterModel } from '@/utils/printer-model.util'
+import type { PrinterDto } from '@/models/printers/printer.model'
 
 interface Props {
   modelValue: boolean
@@ -157,8 +187,16 @@ const SEARCH_FROM = 6
 const search = ref<string | null>('')
 const showSearch = computed(() => availablePrinters.value.length >= SEARCH_FROM)
 const visiblePrinters = computed(() =>
-  filterPrinters(availablePrinters.value, search.value, (p) => getPrinterTypeName(p.printerType))
+  filterPrinters(availablePrinters.value, search.value, (p) => printerSubtitle(p))
 )
+
+// Machine the file was sliced for, compared with the model set on each printer
+const fileModel = computed(() => String(props.file?.metadata?.printerModel ?? '').trim())
+const modelMatch = (printer: PrinterDto) => matchPrinterModel(printer.printerModel, fileModel.value)
+function printerSubtitle(printer: PrinterDto) {
+  const type = getPrinterTypeName(printer.printerType)
+  return printer.printerModel ? `${printer.printerModel} · ${type}` : type
+}
 
 // Reset selections and search when dialog opens with a new file
 watch(

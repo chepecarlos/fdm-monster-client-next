@@ -274,7 +274,11 @@
       "someFailed": "No se pudo agregar a la cola de {n} impresora(s)",
       "failed": "No se pudo agregar el archivo a la cola",
       "search": "Buscar impresora",
-      "noMatches": "Ninguna impresora coincide con \"{search}\""
+      "noMatches": "Ninguna impresora coincide con \"{search}\"",
+      "fileFor": "Archivo para {model}",
+      "matches": "Coincide",
+      "fileForTooltip": "El archivo se laminó para {model} y esta impresora es {printer}",
+      "matchesTooltip": "El archivo se laminó para esta máquina ({model})"
     },
     "thumbnail": {
       "title": "Miniatura del archivo",
@@ -526,7 +530,9 @@
     "created": "Impresora {name} creada",
     "updated": "Impresora {name} actualizada",
     "connectionTests": "Pruebas de conexión",
-    "noTestResults": "Todavía no hay resultados"
+    "noTestResults": "Todavía no hay resultados",
+    "model": "Modelo de la máquina",
+    "modelHint": "Elige el modelo que pone el laminador (p. ej. COREONE, Snapmaker U1) para avisar si un archivo es para otra máquina"
   },
   "maintenanceDialog": {
     "title": "Registrar mantenimiento",
@@ -652,7 +658,8 @@
       "tags": "Etiquetas",
       "cameras": "Cámaras",
       "actions": "Acciones",
-      "socketUpdate": "Última actualización"
+      "socketUpdate": "Última actualización",
+      "model": "Modelo"
     },
     "tagAdded": "Etiqueta agregada a la impresora",
     "tagRemoved": "Etiqueta quitada de la impresora",

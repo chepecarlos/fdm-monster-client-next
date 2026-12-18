@@ -17,6 +17,7 @@ export class PrintersService extends BaseService {
     newFormData.username = printer.username;
     newFormData.password = printer.password;
     newFormData.enabled = printer.enabled;
+    newFormData.printerModel = printer.printerModel ?? null;
     return newFormData;
   }
 
